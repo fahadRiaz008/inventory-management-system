@@ -1,0 +1,148 @@
+-- Inventory Management System — Supabase schema
+-- Tables are prefixed inv_ so this system can share one Supabase project
+-- with the other management systems (clinic_, lib_, pos_, hr_).
+-- Run this whole file once in the Supabase SQL Editor.
+
+create extension if not exists pgcrypto;
+
+create table if not exists public.inv_categories (
+  id uuid primary key default gen_random_uuid(),
+  name text not null unique,
+  color text not null default '#4F46E5',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.inv_suppliers (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  contact_person text not null default '',
+  email text not null default '',
+  phone text not null default '',
+  city text not null default '',
+  lead_time_days int not null default 3 check (lead_time_days >= 0),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.inv_products (
+  id uuid primary key default gen_random_uuid(),
+  sku text not null unique,
+  name text not null,
+  category_id uuid references public.inv_categories (id) on delete set null,
+  supplier_id uuid references public.inv_suppliers (id) on delete set null,
+  unit text not null default 'pcs',
+  cost_price numeric(12, 2) not null default 0 check (cost_price >= 0),
+  sale_price numeric(12, 2) not null default 0 check (sale_price >= 0),
+  stock int not null default 0 check (stock >= 0),
+  reorder_level int not null default 10 check (reorder_level >= 0),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.inv_stock_movements (
+  id uuid primary key default gen_random_uuid(),
+  product_id uuid not null references public.inv_products (id) on delete cascade,
+  type text not null check (type in ('in', 'out', 'adjustment')),
+  -- Signed quantity: positive adds stock, negative removes it.
+  quantity int not null check (quantity <> 0),
+  reason text not null default '',
+  created_at timestamptz not null default now()
+);
+
+create index if not exists inv_products_category_idx on public.inv_products (category_id);
+create index if not exists inv_products_supplier_idx on public.inv_products (supplier_id);
+create index if not exists inv_movements_product_idx on public.inv_stock_movements (product_id, created_at desc);
+
+-- Keep product stock in sync with movements, atomically.
+create or replace function public.inv_apply_movement()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.inv_products
+     set stock = stock + new.quantity,
+         updated_at = now()
+   where id = new.product_id;
+  if (select stock from public.inv_products where id = new.product_id) < 0 then
+    raise exception 'Stock cannot go below zero';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists inv_movements_apply on public.inv_stock_movements;
+create trigger inv_movements_apply
+  after insert on public.inv_stock_movements
+  for each row execute function public.inv_apply_movement();
+
+-- Row Level Security -------------------------------------------------------
+-- Demo-friendly starter policies: anyone with the anon key can read, and
+-- signed-in users can write. Tighten these (e.g. an admin role check)
+-- before using the system with real business data.
+
+alter table public.inv_categories enable row level security;
+alter table public.inv_suppliers enable row level security;
+alter table public.inv_products enable row level security;
+alter table public.inv_stock_movements enable row level security;
+
+drop policy if exists inv_categories_read on public.inv_categories;
+create policy inv_categories_read on public.inv_categories
+  for select using (true);
+drop policy if exists inv_categories_write on public.inv_categories;
+create policy inv_categories_write on public.inv_categories
+  for all to authenticated using (true) with check (true);
+
+drop policy if exists inv_suppliers_read on public.inv_suppliers;
+create policy inv_suppliers_read on public.inv_suppliers
+  for select using (true);
+drop policy if exists inv_suppliers_write on public.inv_suppliers;
+create policy inv_suppliers_write on public.inv_suppliers
+  for all to authenticated using (true) with check (true);
+
+drop policy if exists inv_products_read on public.inv_products;
+create policy inv_products_read on public.inv_products
+  for select using (true);
+drop policy if exists inv_products_write on public.inv_products;
+create policy inv_products_write on public.inv_products
+  for all to authenticated using (true) with check (true);
+
+drop policy if exists inv_movements_read on public.inv_stock_movements;
+create policy inv_movements_read on public.inv_stock_movements
+  for select using (true);
+drop policy if exists inv_movements_write on public.inv_stock_movements;
+create policy inv_movements_write on public.inv_stock_movements
+  for all to authenticated using (true) with check (true);
+
+-- Seed data ----------------------------------------------------------------
+insert into public.inv_categories (name, color) values
+  ('Electronics', '#4F46E5'),
+  ('Grocery', '#16A34A'),
+  ('Stationery', '#F59E0B'),
+  ('Home & Kitchen', '#0EA5A4'),
+  ('Personal Care', '#DB2777')
+on conflict (name) do nothing;
+
+insert into public.inv_suppliers (name, contact_person, email, phone, city, lead_time_days)
+select * from (values
+  ('TechZone Distributors', 'Ali Hassan', 'orders@techzone.example', '0300-1234567', 'Lahore', 3),
+  ('FreshMart Wholesale', 'Sara Khan', 'sales@freshmart.example', '0321-7654321', 'Karachi', 2),
+  ('OfficePro Supplies', 'Usman Tariq', 'hello@officepro.example', '0333-4567890', 'Islamabad', 4),
+  ('HomeStyle Traders', 'Fatima Noor', 'info@homestyle.example', '0345-9876543', 'Faisalabad', 5),
+  ('GlowCare Distribution', 'Hira Shahid', 'orders@glowcare.example', '0312-3456789', 'Rawalpindi', 3)
+) as seed (name, contact_person, email, phone, city, lead_time_days)
+where not exists (select 1 from public.inv_suppliers);
+
+insert into public.inv_products (sku, name, category_id, supplier_id, unit, cost_price, sale_price, stock, reorder_level)
+select seed.sku, seed.name, c.id, s.id, seed.unit, seed.cost_price, seed.sale_price, seed.stock, seed.reorder_level
+from (values
+  ('ELEC-1001', 'Wireless Mouse', 'Electronics', 'TechZone Distributors', 'pcs', 1450, 2199, 84, 20),
+  ('ELEC-1002', 'USB-C Fast Charger 25W', 'Electronics', 'TechZone Distributors', 'pcs', 980, 1499, 12, 25),
+  ('GROC-2001', 'Basmati Rice 5kg', 'Grocery', 'FreshMart Wholesale', 'bag', 2100, 2650, 120, 30),
+  ('STAT-3001', 'A4 Paper Ream (500 sheets)', 'Stationery', 'OfficePro Supplies', 'ream', 1150, 1450, 210, 50),
+  ('HOME-4001', 'Non-Stick Frying Pan 28cm', 'Home & Kitchen', 'HomeStyle Traders', 'pcs', 2300, 3499, 44, 12),
+  ('CARE-5001', 'Herbal Shampoo 400ml', 'Personal Care', 'GlowCare Distribution', 'bottle', 540, 850, 96, 30)
+) as seed (sku, name, category_name, supplier_name, unit, cost_price, sale_price, stock, reorder_level)
+join public.inv_categories c on c.name = seed.category_name
+join public.inv_suppliers s on s.name = seed.supplier_name
+on conflict (sku) do nothing;

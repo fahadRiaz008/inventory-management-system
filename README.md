@@ -1,0 +1,101 @@
+# Inventory Management System
+
+A detailed **Flutter Web** inventory management system with a polished
+dashboard, full product and supplier management, stock movements, and
+reports — built to run instantly in demo mode and connect to **Supabase**
+when keys are provided.
+
+## Live demo
+
+GitHub Pages (once enabled — see setup below):
+https://fahadriaz008.github.io/inventory-management-system/
+
+## Features
+
+- **Dashboard** — gradient overview banner, stat cards (products, units,
+  stock value, low-stock alerts), stock-value-by-category chart, low-stock
+  alert list, and recent stock movements.
+- **Products** — full CRUD with validation (unique SKU, prices, stock,
+  reorder level), search by name/SKU/supplier, category and stock-status
+  filters, product detail view with margin, valuation and movement history,
+  and quick stock-movement actions.
+- **Suppliers** — card grid with contact details, lead time, product count
+  and stock value per supplier; full CRUD (a supplier with products cannot
+  be deleted).
+- **Stock Movements** — stock in / stock out / adjustment with reasons,
+  over-issue protection, type filters, and received/issued totals.
+- **Reports** — inventory valuation (cost vs retail), potential gross
+  margin, value-by-category breakdown, top products by stock value, a
+  reorder list with suggested order quantities and cost, and CSV export.
+- **Responsive web UI** — sidebar navigation on desktop, bottom navigation
+  on small screens, English UI text throughout.
+
+## Tech stack
+
+- Flutter Web (Material 3), plain `ChangeNotifier` state management
+- Supabase (`supabase_flutter`) data layer behind `--dart-define` keys
+- No paid services; demo mode uses realistic in-memory seed data
+
+## Run locally
+
+```bash
+flutter pub get
+flutter run -d chrome
+```
+
+The app starts in **demo mode** with sample products, suppliers and
+movements, so everything works immediately.
+
+## Connect Supabase
+
+1. Create (or reuse) a Supabase project. Tables are prefixed `inv_`, so this
+   system can share one project with other management systems.
+2. In the Supabase SQL Editor, run [`supabase/schema.sql`](supabase/schema.sql).
+   It creates `inv_categories`, `inv_suppliers`, `inv_products` and
+   `inv_stock_movements`, a trigger that keeps product stock in sync with
+   movements, Row Level Security policies, and seed data.
+3. Run/build with your project URL and **publishable/anon key** (never the
+   service-role key):
+
+```bash
+flutter run -d chrome \
+  --dart-define=SUPABASE_URL=https://<your-project>.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=<publishable-or-anon-key>
+```
+
+## Deploy to GitHub Pages (free)
+
+The ready-made workflow lives at
+[`docs/github-pages-workflow.yml`](docs/github-pages-workflow.yml). One-time
+setup:
+
+1. In the repo, create the file `.github/workflows/deploy-pages.yml` with
+   the contents of `docs/github-pages-workflow.yml` (GitHub web UI:
+   **Add file → Create new file**, type the path, paste, commit).
+2. Go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Push to `main` (or run the workflow manually from the **Actions** tab).
+4. The app goes live at
+   https://fahadriaz008.github.io/inventory-management-system/
+
+## Project structure
+
+```
+lib/
+  main.dart                  entry point (Supabase init + demo fallback)
+  app.dart                   app shell, sidebar / bottom navigation
+  core/                      theme and formatting helpers
+  models/                    Category, Supplier, Product, StockMovement
+  data/                      seed data, store (state + logic), Supabase service
+  screens/                   dashboard, products, suppliers, movements, reports
+  widgets/                   shared cards, pills, empty states, dialogs helpers
+supabase/schema.sql          tables, trigger, RLS policies, seed data
+docs/github-pages-workflow.yml
+test/                        store logic tests
+```
+
+## Tests
+
+```bash
+flutter analyze
+flutter test
+```
