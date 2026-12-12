@@ -6,11 +6,15 @@ import '../core/format.dart';
 import '../core/theme.dart';
 import '../data/inventory_store.dart';
 import '../models/models.dart';
+import '../widgets/animations.dart';
 import '../widgets/common.dart';
 
 class DashboardScreen extends StatelessWidget {
-  const DashboardScreen(
-      {super.key, required this.store, required this.onNavigate});
+  const DashboardScreen({
+    super.key,
+    required this.store,
+    required this.onNavigate,
+  });
 
   final InventoryStore store;
   final ValueChanged<int> onNavigate;
@@ -29,8 +33,8 @@ class DashboardScreen extends StatelessWidget {
             final columns = constraints.maxWidth >= 1100
                 ? 4
                 : constraints.maxWidth >= 620
-                    ? 2
-                    : 1;
+                ? 2
+                : 1;
             final width = (constraints.maxWidth - (columns - 1) * 16) / columns;
             final cards = [
               StatCard(
@@ -39,6 +43,8 @@ class DashboardScreen extends StatelessWidget {
                 icon: Icons.inventory_2_outlined,
                 color: AppColors.primary,
                 caption: '${store.categories.length} categories',
+                numericValue: store.products.length.toDouble(),
+                valueFormat: (v) => '${v.round()}',
               ),
               StatCard(
                 label: 'Units in stock',
@@ -46,6 +52,8 @@ class DashboardScreen extends StatelessWidget {
                 icon: Icons.warehouse_outlined,
                 color: AppColors.accent,
                 caption: '${store.suppliers.length} suppliers',
+                numericValue: store.totalUnits.toDouble(),
+                valueFormat: (v) => '${v.round()}',
               ),
               StatCard(
                 label: 'Stock value (cost)',
@@ -53,6 +61,8 @@ class DashboardScreen extends StatelessWidget {
                 icon: Icons.payments_outlined,
                 color: const Color(0xFF7C3AED),
                 caption: 'Retail ${compactMoney(store.retailValue)}',
+                numericValue: store.stockValue,
+                valueFormat: compactMoney,
               ),
               StatCard(
                 label: 'Need attention',
@@ -60,13 +70,22 @@ class DashboardScreen extends StatelessWidget {
                 icon: Icons.warning_amber_rounded,
                 color: AppColors.warning,
                 caption: '${store.outOfStockCount} out of stock',
+                numericValue: low.length.toDouble(),
+                valueFormat: (v) => '${v.round()}',
               ),
             ];
             return Wrap(
               spacing: 16,
               runSpacing: 16,
               children: [
-                for (final card in cards) SizedBox(width: width, child: card)
+                for (var i = 0; i < cards.length; i++)
+                  SizedBox(
+                    width: width,
+                    child: FadeSlideIn(
+                      delay: Duration(milliseconds: 90 * i),
+                      child: cards[i],
+                    ),
+                  ),
               ],
             );
           },
@@ -93,8 +112,10 @@ class DashboardScreen extends StatelessWidget {
                       padding: EdgeInsets.symmetric(vertical: 24),
                       child: Row(
                         children: [
-                          Icon(Icons.check_circle_outline,
-                              color: AppColors.success),
+                          Icon(
+                            Icons.check_circle_outline,
+                            color: AppColors.success,
+                          ),
                           SizedBox(width: 10),
                           Text('No low-stock products right now.'),
                         ],
@@ -102,14 +123,19 @@ class DashboardScreen extends StatelessWidget {
                     )
                   : Column(
                       children: [
-                        for (final product in low.take(6))
-                          _LowStockRow(store: store, product: product),
+                        for (var i = 0; i < low.take(6).length; i++)
+                          FadeSlideIn(
+                            delay: Duration(milliseconds: 70 * i),
+                            offset: const Offset(14, 0),
+                            child: _LowStockRow(store: store, product: low[i]),
+                          ),
                       ],
                     ),
             );
             if (constraints.maxWidth < 980) {
               return Column(
-                  children: [chart, const SizedBox(height: 20), alerts]);
+                children: [chart, const SizedBox(height: 20), alerts],
+              );
             }
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,12 +156,18 @@ class DashboardScreen extends StatelessWidget {
             child: const Text('View all'),
           ),
           child: recent.isEmpty
-              ? const Text('No movements recorded yet.',
-                  style: TextStyle(color: AppColors.muted))
+              ? const Text(
+                  'No movements recorded yet.',
+                  style: TextStyle(color: AppColors.muted),
+                )
               : Column(
                   children: [
-                    for (final movement in recent)
-                      MovementRow(store: store, movement: movement),
+                    for (var i = 0; i < recent.length; i++)
+                      FadeSlideIn(
+                        delay: Duration(milliseconds: 70 * i),
+                        offset: const Offset(14, 0),
+                        child: MovementRow(store: store, movement: recent[i]),
+                      ),
                   ],
                 ),
         ),
@@ -164,79 +196,107 @@ class _HeroBanner extends StatelessWidget {
           ),
         ],
       ),
-      padding: const EdgeInsets.all(28),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 24,
-        runSpacing: 20,
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
         children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          const Positioned.fill(child: AuroraOrbs()),
+          Padding(
+            padding: const EdgeInsets.all(28),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 24,
+              runSpacing: 20,
               children: [
-                const Text(
-                  'Inventory at a glance',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 30,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Inventory at a glance',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 30,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${store.totalUnits} units worth ${money(store.stockValue)} at cost. '
+                        '${store.lowStockProducts.length} products need reordering soon.',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.88),
+                          fontSize: 15,
+                          height: 1.45,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: AppColors.primaryDark,
+                            ),
+                            onPressed: () => onNavigate(1),
+                            icon: const Icon(Icons.inventory_2_outlined),
+                            label: const Text('Manage products'),
+                          ),
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: BorderSide(
+                                color: Colors.white.withValues(alpha: 0.65),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                                vertical: 14,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            onPressed: () => onNavigate(4),
+                            icon: const Icon(Icons.assessment_outlined),
+                            label: const Text('Open reports'),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  '${store.totalUnits} units worth ${money(store.stockValue)} at cost. '
-                  '${store.lowStockProducts.length} products need reordering soon.',
-                  style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.88),
-                      fontSize: 15,
-                      height: 1.45),
-                ),
-                const SizedBox(height: 18),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: [
-                    FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: AppColors.primaryDark,
+                GentleFloat(
+                  distance: 8,
+                  child: Container(
+                    width: 132,
+                    height: 132,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.16),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.35),
                       ),
-                      onPressed: () => onNavigate(1),
-                      icon: const Icon(Icons.inventory_2_outlined),
-                      label: const Text('Manage products'),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.white.withValues(alpha: 0.18),
+                          blurRadius: 34,
+                          spreadRadius: 4,
+                        ),
+                      ],
                     ),
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.65)),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 18, vertical: 14),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
-                      ),
-                      onPressed: () => onNavigate(4),
-                      icon: const Icon(Icons.assessment_outlined),
-                      label: const Text('Open reports'),
+                    child: const Icon(
+                      Icons.warehouse_rounded,
+                      size: 62,
+                      color: Colors.white,
                     ),
-                  ],
+                  ),
                 ),
               ],
             ),
-          ),
-          Container(
-            width: 132,
-            height: 132,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.16),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
-            ),
-            child: const Icon(Icons.warehouse_rounded,
-                size: 62, color: Colors.white),
           ),
         ],
       ),
@@ -255,12 +315,14 @@ class _CategoryBars extends StatelessWidget {
       ..sort((a, b) => b.value.compareTo(a.value));
     final maxValue = entries.fold<double>(0, (m, e) => math.max(m, e.value));
     if (maxValue <= 0) {
-      return const Text('Add products to see category values.',
-          style: TextStyle(color: AppColors.muted));
+      return const Text(
+        'Add products to see category values.',
+        style: TextStyle(color: AppColors.muted),
+      );
     }
     return Column(
       children: [
-        for (final entry in entries)
+        for (var i = 0; i < entries.length; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
             child: Column(
@@ -272,29 +334,33 @@ class _CategoryBars extends StatelessWidget {
                       width: 10,
                       height: 10,
                       decoration: BoxDecoration(
-                        color: Color(entry.key.colorValue),
+                        color: Color(entries[i].key.colorValue),
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                        child: Text(entry.key.name,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w600))),
-                    Text(compactMoney(entry.value),
-                        style: const TextStyle(
-                            color: AppColors.muted,
-                            fontWeight: FontWeight.w600)),
+                      child: Text(
+                        entries[i].key.name,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    Text(
+                      compactMoney(entries[i].value),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(999),
-                  child: LinearProgressIndicator(
-                    value: entry.value / maxValue,
-                    minHeight: 12,
-                    backgroundColor: AppColors.background,
-                    color: Color(entry.key.colorValue),
+                FadeSlideIn(
+                  delay: Duration(milliseconds: 90 * i),
+                  offset: const Offset(0, 6),
+                  child: AnimatedGradientBar(
+                    value: entries[i].value / maxValue,
+                    color: Color(entries[i].key.colorValue),
                   ),
                 ),
               ],
@@ -319,14 +385,19 @@ class _LowStockRow extends StatelessWidget {
       child: Row(
         children: [
           AvatarBadge(
-              name: product.name, color: Color(category.colorValue), size: 40),
+            name: product.name,
+            color: Color(category.colorValue),
+            size: 40,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(product.name,
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text(
+                  product.name,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
                 Text(
                   '${product.sku} • reorder at ${product.reorderLevel}',
                   style: const TextStyle(color: AppColors.muted, fontSize: 12),
@@ -368,13 +439,13 @@ class MovementRow extends StatelessWidget {
     final color = movement.type == MovementType.adjustment
         ? AppColors.warning
         : isIn
-            ? AppColors.success
-            : AppColors.danger;
+        ? AppColors.success
+        : AppColors.danger;
     final icon = movement.type == MovementType.adjustment
         ? Icons.tune_rounded
         : isIn
-            ? Icons.arrow_downward_rounded
-            : Icons.arrow_upward_rounded;
+        ? Icons.arrow_downward_rounded
+        : Icons.arrow_upward_rounded;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -407,7 +478,10 @@ class MovementRow extends StatelessWidget {
           Text(
             '${movement.quantity > 0 ? '+' : ''}${movement.quantity}',
             style: TextStyle(
-                color: color, fontWeight: FontWeight.w800, fontSize: 16),
+              color: color,
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+            ),
           ),
         ],
       ),

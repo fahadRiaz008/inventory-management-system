@@ -29,6 +29,11 @@ https://fahadriaz008.github.io/inventory-management-system/
   reorder list with suggested order quantities and cost, and CSV export.
 - **Responsive web UI** — sidebar navigation on desktop, bottom navigation
   on small screens, English UI text throughout.
+- **Aurora Glass motion design** — a signature animated identity: drifting
+  aurora orbs in the hero and sidebar, staggered fade-slide entrances,
+  count-up stat numbers, hover-lift glowing cards, animated gradient
+  category bars, pulsing low-stock dots, floating logo/icon tiles and
+  smooth page transitions.
 
 ## Tech stack
 

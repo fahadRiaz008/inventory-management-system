@@ -15,10 +15,10 @@ class InventoryStore extends ChangeNotifier {
     List<Supplier>? suppliers,
     List<Product>? products,
     List<StockMovement>? movements,
-  })  : categories = categories ?? List.of(SeedData.categories),
-        suppliers = suppliers ?? List.of(SeedData.suppliers),
-        products = products ?? SeedData.products(),
-        movements = movements ?? SeedData.movements();
+  }) : categories = categories ?? List.of(SeedData.categories),
+       suppliers = suppliers ?? List.of(SeedData.suppliers),
+       products = products ?? SeedData.products(),
+       movements = movements ?? SeedData.movements();
 
   final List<Category> categories;
   final List<Supplier> suppliers;
@@ -30,23 +30,23 @@ class InventoryStore extends ChangeNotifier {
 
   // ---- lookups -----------------------------------------------------------
   Category categoryById(String id) => categories.firstWhere(
-        (c) => c.id == id,
-        orElse: () => const Category(
-            id: '', name: 'Uncategorised', colorValue: 0xFF64748B),
-      );
+    (c) => c.id == id,
+    orElse: () =>
+        const Category(id: '', name: 'Uncategorised', colorValue: 0xFF64748B),
+  );
 
   Supplier supplierById(String id) => suppliers.firstWhere(
-        (s) => s.id == id,
-        orElse: () => const Supplier(
-          id: '',
-          name: 'Unknown supplier',
-          contactPerson: '',
-          email: '',
-          phone: '',
-          city: '',
-          leadTimeDays: 0,
-        ),
-      );
+    (s) => s.id == id,
+    orElse: () => const Supplier(
+      id: '',
+      name: 'Unknown supplier',
+      contactPerson: '',
+      email: '',
+      phone: '',
+      city: '',
+      leadTimeDays: 0,
+    ),
+  );
 
   Product? productById(String id) {
     for (final product in products) {
@@ -84,10 +84,10 @@ class InventoryStore extends ChangeNotifier {
       .fold(0, (sum, p) => sum + p.stockValue);
 
   bool skuExists(String sku, {String? exceptProductId}) => products.any(
-        (p) =>
-            p.sku.toLowerCase() == sku.trim().toLowerCase() &&
-            p.id != exceptProductId,
-      );
+    (p) =>
+        p.sku.toLowerCase() == sku.trim().toLowerCase() &&
+        p.id != exceptProductId,
+  );
 
   // ---- products ----------------------------------------------------------
   Product addProduct({
@@ -191,7 +191,7 @@ class InventoryStore extends ChangeNotifier {
       0xFFF59E0B,
       0xFF0EA5A4,
       0xFFDB2777,
-      0xFF0284C7
+      0xFF0284C7,
     ];
     final category = Category(
       id: _nextId('cat'),
@@ -238,8 +238,10 @@ class InventoryStore extends ChangeNotifier {
       ),
     );
     final index = products.indexWhere((p) => p.id == productId);
-    products[index] =
-        product.copyWith(stock: newStock, updatedAt: DateTime.now());
+    products[index] = product.copyWith(
+      stock: newStock,
+      updatedAt: DateTime.now(),
+    );
     notifyListeners();
     return null;
   }

@@ -110,7 +110,10 @@ class _MovementsScreenState extends State<MovementsScreen> {
                     MovementRow(store: widget.store, movement: movements[i]),
                     if (i != movements.length - 1)
                       const Divider(
-                          height: 1, indent: 52, color: AppColors.border),
+                        height: 1,
+                        indent: 52,
+                        color: AppColors.border,
+                      ),
                   ],
                 ],
               ),
@@ -225,13 +228,18 @@ Future<void> showMovementDialog(
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.error_outline_rounded,
-                              color: AppColors.danger, size: 19),
+                          const Icon(
+                            Icons.error_outline_rounded,
+                            color: AppColors.danger,
+                            size: 19,
+                          ),
                           const SizedBox(width: 9),
                           Expanded(
-                              child: Text(error!,
-                                  style: const TextStyle(
-                                      color: AppColors.danger))),
+                            child: Text(
+                              error!,
+                              style: const TextStyle(color: AppColors.danger),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -242,8 +250,9 @@ Future<void> showMovementDialog(
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel')),
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
             FilledButton(
               onPressed: () {
                 if (!formKey.currentState!.validate()) return;

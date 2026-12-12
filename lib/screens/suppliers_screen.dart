@@ -21,13 +21,15 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
   @override
   Widget build(BuildContext context) {
     final query = _query.trim().toLowerCase();
-    final suppliers = widget.store.suppliers.where((s) {
-      return query.isEmpty ||
-          s.name.toLowerCase().contains(query) ||
-          s.contactPerson.toLowerCase().contains(query) ||
-          s.city.toLowerCase().contains(query);
-    }).toList()
-      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    final suppliers =
+        widget.store.suppliers.where((s) {
+          return query.isEmpty ||
+              s.name.toLowerCase().contains(query) ||
+              s.contactPerson.toLowerCase().contains(query) ||
+              s.city.toLowerCase().contains(query);
+        }).toList()..sort(
+          (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+        );
 
     return ListView(
       padding: const EdgeInsets.all(24),
@@ -67,8 +69,8 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
               final columns = constraints.maxWidth >= 1150
                   ? 3
                   : constraints.maxWidth >= 720
-                      ? 2
-                      : 1;
+                  ? 2
+                  : 1;
               final width =
                   (constraints.maxWidth - (columns - 1) * 16) / columns;
               return Wrap(
@@ -79,7 +81,9 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                     SizedBox(
                       width: width,
                       child: _SupplierCard(
-                          store: widget.store, supplier: supplier),
+                        store: widget.store,
+                        supplier: supplier,
+                      ),
                     ),
                 ],
               );
@@ -108,7 +112,10 @@ class _SupplierCard extends StatelessWidget {
             Row(
               children: [
                 AvatarBadge(
-                    name: supplier.name, color: AppColors.accent, size: 50),
+                  name: supplier.name,
+                  color: AppColors.accent,
+                  size: 50,
+                ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -117,19 +124,25 @@ class _SupplierCard extends StatelessWidget {
                       Text(
                         supplier.name,
                         style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w800),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                       Text(
                         supplier.city,
                         style: const TextStyle(
-                            color: AppColors.muted, fontSize: 13),
+                          color: AppColors.muted,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 PopupMenuButton<String>(
-                  icon: const Icon(Icons.more_vert_rounded,
-                      color: AppColors.muted),
+                  icon: const Icon(
+                    Icons.more_vert_rounded,
+                    color: AppColors.muted,
+                  ),
                   onSelected: (value) async {
                     if (value == 'edit') {
                       showSupplierDialog(context, store, supplier: supplier);
@@ -163,8 +176,10 @@ class _SupplierCard extends StatelessWidget {
             _infoRow(Icons.person_outline_rounded, supplier.contactPerson),
             _infoRow(Icons.mail_outline_rounded, supplier.email),
             _infoRow(Icons.phone_outlined, supplier.phone),
-            _infoRow(Icons.schedule_rounded,
-                '${supplier.leadTimeDays}-day lead time'),
+            _infoRow(
+              Icons.schedule_rounded,
+              '${supplier.leadTimeDays}-day lead time',
+            ),
             const Divider(height: 28, color: AppColors.border),
             Row(
               children: [
@@ -172,12 +187,17 @@ class _SupplierCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('$count',
-                          style: const TextStyle(
-                              fontSize: 18, fontWeight: FontWeight.w800)),
-                      const Text('products',
-                          style:
-                              TextStyle(color: AppColors.muted, fontSize: 12)),
+                      Text(
+                        '$count',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const Text(
+                        'products',
+                        style: TextStyle(color: AppColors.muted, fontSize: 12),
+                      ),
                     ],
                   ),
                 ),
@@ -188,11 +208,14 @@ class _SupplierCard extends StatelessWidget {
                       Text(
                         compactMoney(store.stockValueForSupplier(supplier.id)),
                         style: const TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.w800),
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                      const Text('stock value',
-                          style:
-                              TextStyle(color: AppColors.muted, fontSize: 12)),
+                      const Text(
+                        'stock value',
+                        style: TextStyle(color: AppColors.muted, fontSize: 12),
+                      ),
                     ],
                   ),
                 ),
@@ -248,8 +271,9 @@ Future<void> showSupplierDialog(
               children: [
                 TextFormField(
                   controller: name,
-                  decoration:
-                      const InputDecoration(labelText: 'Supplier name *'),
+                  decoration: const InputDecoration(
+                    labelText: 'Supplier name *',
+                  ),
                   validator: required,
                 ),
                 const SizedBox(height: 14),
@@ -259,7 +283,8 @@ Future<void> showSupplierDialog(
                       child: TextFormField(
                         controller: contact,
                         decoration: const InputDecoration(
-                            labelText: 'Contact person *'),
+                          labelText: 'Contact person *',
+                        ),
                         validator: required,
                       ),
                     ),
@@ -304,7 +329,8 @@ Future<void> showSupplierDialog(
                         controller: lead,
                         keyboardType: TextInputType.number,
                         decoration: const InputDecoration(
-                            labelText: 'Lead time (days) *'),
+                          labelText: 'Lead time (days) *',
+                        ),
                         validator: (value) {
                           final parsed = int.tryParse(value ?? '');
                           if (parsed == null || parsed < 0)
@@ -322,8 +348,9 @@ Future<void> showSupplierDialog(
       ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel')),
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
         FilledButton(
           onPressed: () {
             if (!formKey.currentState!.validate()) return;
@@ -349,8 +376,10 @@ Future<void> showSupplierDialog(
               );
             }
             Navigator.pop(context);
-            showSnack(context,
-                supplier == null ? 'Supplier added.' : 'Supplier updated.');
+            showSnack(
+              context,
+              supplier == null ? 'Supplier added.' : 'Supplier updated.',
+            );
           },
           child: Text(supplier == null ? 'Add supplier' : 'Save changes'),
         ),

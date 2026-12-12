@@ -26,24 +26,25 @@ class _ProductsScreenState extends State<ProductsScreen> {
   List<Product> get _filtered {
     final query = _query.trim().toLowerCase();
     return widget.store.products.where((p) {
-      final matchesQuery = query.isEmpty ||
-          p.name.toLowerCase().contains(query) ||
-          p.sku.toLowerCase().contains(query) ||
-          widget.store
-              .supplierById(p.supplierId)
-              .name
-              .toLowerCase()
-              .contains(query);
-      final matchesCategory =
-          _categoryId == null || p.categoryId == _categoryId;
-      final matchesStatus = switch (_status) {
-        _StatusFilter.all => true,
-        _StatusFilter.inStock => !p.isLowStock && !p.isOutOfStock,
-        _StatusFilter.low => p.isLowStock,
-        _StatusFilter.out => p.isOutOfStock,
-      };
-      return matchesQuery && matchesCategory && matchesStatus;
-    }).toList()
+        final matchesQuery =
+            query.isEmpty ||
+            p.name.toLowerCase().contains(query) ||
+            p.sku.toLowerCase().contains(query) ||
+            widget.store
+                .supplierById(p.supplierId)
+                .name
+                .toLowerCase()
+                .contains(query);
+        final matchesCategory =
+            _categoryId == null || p.categoryId == _categoryId;
+        final matchesStatus = switch (_status) {
+          _StatusFilter.all => true,
+          _StatusFilter.inStock => !p.isLowStock && !p.isOutOfStock,
+          _StatusFilter.low => p.isLowStock,
+          _StatusFilter.out => p.isOutOfStock,
+        };
+        return matchesQuery && matchesCategory && matchesStatus;
+      }).toList()
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   }
 
@@ -133,7 +134,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     _ProductRow(store: widget.store, product: products[i]),
                     if (i != products.length - 1)
                       const Divider(
-                          height: 1, indent: 76, color: AppColors.border),
+                        height: 1,
+                        indent: 76,
+                        color: AppColors.border,
+                      ),
                   ],
                 ],
               ),
@@ -167,22 +171,34 @@ class _ProductRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(product.name,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w700, fontSize: 15)),
+                  Text(
+                    product.name,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
+                  ),
                   const SizedBox(height: 3),
                   Wrap(
                     spacing: 8,
                     runSpacing: 6,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text(product.sku,
-                          style: const TextStyle(
-                              color: AppColors.muted, fontSize: 12)),
+                      Text(
+                        product.sku,
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 12,
+                        ),
+                      ),
                       CategoryChip(category: category),
-                      Text(supplier.name,
-                          style: const TextStyle(
-                              color: AppColors.muted, fontSize: 12)),
+                      Text(
+                        supplier.name,
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 12,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -193,12 +209,16 @@ class _ProductRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(money(product.salePrice),
-                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                  Text(
+                    money(product.salePrice),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
                   Text(
                     'cost ${money(product.costPrice)} • ${product.marginPercent.toStringAsFixed(0)}% margin',
-                    style:
-                        const TextStyle(color: AppColors.muted, fontSize: 12),
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 12,
+                    ),
                   ),
                 ],
               ),
@@ -212,7 +232,9 @@ class _ProductRow extends StatelessWidget {
                   Text(
                     '${product.stock} ${product.unit}',
                     style: const TextStyle(
-                        fontWeight: FontWeight.w800, fontSize: 15),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   StatusPill(product: product),
@@ -246,7 +268,9 @@ class _ProductRow extends StatelessWidget {
                 PopupMenuItem(value: 'view', child: Text('View details')),
                 PopupMenuItem(value: 'edit', child: Text('Edit product')),
                 PopupMenuItem(
-                    value: 'move', child: Text('Record stock movement')),
+                  value: 'move',
+                  child: Text('Record stock movement'),
+                ),
                 PopupMenuItem(value: 'delete', child: Text('Delete')),
               ],
             ),
@@ -258,11 +282,15 @@ class _ProductRow extends StatelessWidget {
 }
 
 void showProductDetail(
-    BuildContext context, InventoryStore store, Product product) {
+  BuildContext context,
+  InventoryStore store,
+  Product product,
+) {
   final category = store.categoryById(product.categoryId);
   final supplier = store.supplierById(product.supplierId);
-  final history =
-      store.recentMovements.where((m) => m.productId == product.id).take(5);
+  final history = store.recentMovements
+      .where((m) => m.productId == product.id)
+      .take(5);
   showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
@@ -293,22 +321,30 @@ void showProductDetail(
               const SizedBox(height: 18),
               _detailRow('Stock on hand', '${product.stock} ${product.unit}'),
               _detailRow(
-                  'Reorder level', '${product.reorderLevel} ${product.unit}'),
+                'Reorder level',
+                '${product.reorderLevel} ${product.unit}',
+              ),
               _detailRow('Cost price', money(product.costPrice)),
               _detailRow('Sale price', money(product.salePrice)),
               _detailRow(
-                  'Margin', '${product.marginPercent.toStringAsFixed(1)}%'),
+                'Margin',
+                '${product.marginPercent.toStringAsFixed(1)}%',
+              ),
               _detailRow('Stock value (cost)', money(product.stockValue)),
               _detailRow('Retail value', money(product.retailValue)),
               _detailRow('Supplier lead time', '${supplier.leadTimeDays} days'),
               _detailRow('Last updated', dateTimeLabel(product.updatedAt)),
               const SizedBox(height: 16),
-              const Text('Recent movements',
-                  style: TextStyle(fontWeight: FontWeight.w800)),
+              const Text(
+                'Recent movements',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
               const SizedBox(height: 6),
               if (history.isEmpty)
-                const Text('No movements yet.',
-                    style: TextStyle(color: AppColors.muted))
+                const Text(
+                  'No movements yet.',
+                  style: TextStyle(color: AppColors.muted),
+                )
               else
                 for (final movement in history)
                   Padding(
@@ -326,8 +362,10 @@ void showProductDetail(
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                            child: Text(
-                                '${movement.type.label} — ${movement.reason}')),
+                          child: Text(
+                            '${movement.type.label} — ${movement.reason}',
+                          ),
+                        ),
                         Text(
                           '${movement.quantity > 0 ? '+' : ''}${movement.quantity}',
                           style: const TextStyle(fontWeight: FontWeight.w700),
@@ -341,8 +379,9 @@ void showProductDetail(
       ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close')),
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Close'),
+        ),
         OutlinedButton(
           onPressed: () {
             Navigator.pop(context);
@@ -368,7 +407,8 @@ Widget _detailRow(String label, String value) {
     child: Row(
       children: [
         Expanded(
-            child: Text(label, style: const TextStyle(color: AppColors.muted))),
+          child: Text(label, style: const TextStyle(color: AppColors.muted)),
+        ),
         Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
       ],
     ),
@@ -384,10 +424,12 @@ Future<void> showProductDialog(
   final name = TextEditingController(text: product?.name ?? '');
   final sku = TextEditingController(text: product?.sku ?? '');
   final unit = TextEditingController(text: product?.unit ?? 'pcs');
-  final cost =
-      TextEditingController(text: product?.costPrice.toStringAsFixed(0) ?? '');
-  final sale =
-      TextEditingController(text: product?.salePrice.toStringAsFixed(0) ?? '');
+  final cost = TextEditingController(
+    text: product?.costPrice.toStringAsFixed(0) ?? '',
+  );
+  final sale = TextEditingController(
+    text: product?.salePrice.toStringAsFixed(0) ?? '',
+  );
   final stock = TextEditingController(text: '${product?.stock ?? 0}');
   final reorder = TextEditingController(text: '${product?.reorderLevel ?? 10}');
   var categoryId = product?.categoryId ?? store.categories.first.id;
@@ -422,8 +464,9 @@ Future<void> showProductDialog(
                 children: [
                   TextFormField(
                     controller: name,
-                    decoration:
-                        const InputDecoration(labelText: 'Product name *'),
+                    decoration: const InputDecoration(
+                      labelText: 'Product name *',
+                    ),
                     validator: required,
                   ),
                   const SizedBox(height: 14),
@@ -433,12 +476,16 @@ Future<void> showProductDialog(
                         child: TextFormField(
                           controller: sku,
                           decoration: const InputDecoration(
-                              labelText: 'SKU *', hintText: 'ELEC-1005'),
+                            labelText: 'SKU *',
+                            hintText: 'ELEC-1005',
+                          ),
                           validator: (value) {
                             final base = required(value);
                             if (base != null) return base;
-                            if (store.skuExists(value!,
-                                exceptProductId: product?.id)) {
+                            if (store.skuExists(
+                              value!,
+                              exceptProductId: product?.id,
+                            )) {
                               return 'SKU already exists';
                             }
                             return null;
@@ -450,7 +497,9 @@ Future<void> showProductDialog(
                         child: TextFormField(
                           controller: unit,
                           decoration: const InputDecoration(
-                              labelText: 'Unit', hintText: 'pcs / kg / box'),
+                            labelText: 'Unit',
+                            hintText: 'pcs / kg / box',
+                          ),
                         ),
                       ),
                     ],
@@ -461,12 +510,15 @@ Future<void> showProductDialog(
                       Expanded(
                         child: DropdownButtonFormField<String>(
                           initialValue: categoryId,
-                          decoration:
-                              const InputDecoration(labelText: 'Category'),
+                          decoration: const InputDecoration(
+                            labelText: 'Category',
+                          ),
                           items: [
                             for (final c in store.categories)
                               DropdownMenuItem(
-                                  value: c.id, child: Text(c.name)),
+                                value: c.id,
+                                child: Text(c.name),
+                              ),
                           ],
                           onChanged: (value) =>
                               setState(() => categoryId = value ?? categoryId),
@@ -476,12 +528,15 @@ Future<void> showProductDialog(
                       Expanded(
                         child: DropdownButtonFormField<String>(
                           initialValue: supplierId,
-                          decoration:
-                              const InputDecoration(labelText: 'Supplier'),
+                          decoration: const InputDecoration(
+                            labelText: 'Supplier',
+                          ),
                           items: [
                             for (final s in store.suppliers)
                               DropdownMenuItem(
-                                  value: s.id, child: Text(s.name)),
+                                value: s.id,
+                                child: Text(s.name),
+                              ),
                           ],
                           onChanged: (value) =>
                               setState(() => supplierId = value ?? supplierId),
@@ -502,7 +557,8 @@ Future<void> showProductDialog(
                               controller: controller,
                               autofocus: true,
                               decoration: const InputDecoration(
-                                  labelText: 'Category name'),
+                                labelText: 'Category name',
+                              ),
                             ),
                             actions: [
                               TextButton(
@@ -511,7 +567,9 @@ Future<void> showProductDialog(
                               ),
                               FilledButton(
                                 onPressed: () => Navigator.pop(
-                                    context, controller.text.trim()),
+                                  context,
+                                  controller.text.trim(),
+                                ),
                                 child: const Text('Add'),
                               ),
                             ],
@@ -533,7 +591,8 @@ Future<void> showProductDialog(
                           controller: cost,
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
-                              labelText: 'Cost price (Rs) *'),
+                            labelText: 'Cost price (Rs) *',
+                          ),
                           validator: positiveNumber,
                         ),
                       ),
@@ -543,7 +602,8 @@ Future<void> showProductDialog(
                           controller: sale,
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
-                              labelText: 'Sale price (Rs) *'),
+                            labelText: 'Sale price (Rs) *',
+                          ),
                           validator: positiveNumber,
                         ),
                       ),
@@ -557,7 +617,8 @@ Future<void> showProductDialog(
                           controller: stock,
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
-                              labelText: 'Stock on hand *'),
+                            labelText: 'Stock on hand *',
+                          ),
                           validator: nonNegativeInt,
                         ),
                       ),
@@ -567,7 +628,8 @@ Future<void> showProductDialog(
                           controller: reorder,
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
-                              labelText: 'Reorder level *'),
+                            labelText: 'Reorder level *',
+                          ),
                           validator: nonNegativeInt,
                         ),
                       ),
@@ -580,8 +642,9 @@ Future<void> showProductDialog(
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
             onPressed: () {
               if (!formKey.currentState!.validate()) return;
@@ -613,8 +676,10 @@ Future<void> showProductDialog(
                 );
               }
               Navigator.pop(context);
-              showSnack(context,
-                  product == null ? 'Product added.' : 'Product updated.');
+              showSnack(
+                context,
+                product == null ? 'Product added.' : 'Product updated.',
+              );
             },
             child: Text(product == null ? 'Add product' : 'Save changes'),
           ),

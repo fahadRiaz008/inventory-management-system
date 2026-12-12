@@ -2,21 +2,24 @@ enum MovementType { stockIn, stockOut, adjustment }
 
 extension MovementTypeLabel on MovementType {
   String get label => switch (this) {
-        MovementType.stockIn => 'Stock In',
-        MovementType.stockOut => 'Stock Out',
-        MovementType.adjustment => 'Adjustment',
-      };
+    MovementType.stockIn => 'Stock In',
+    MovementType.stockOut => 'Stock Out',
+    MovementType.adjustment => 'Adjustment',
+  };
 
   String get dbValue => switch (this) {
-        MovementType.stockIn => 'in',
-        MovementType.stockOut => 'out',
-        MovementType.adjustment => 'adjustment',
-      };
+    MovementType.stockIn => 'in',
+    MovementType.stockOut => 'out',
+    MovementType.adjustment => 'adjustment',
+  };
 }
 
 class Category {
-  const Category(
-      {required this.id, required this.name, required this.colorValue});
+  const Category({
+    required this.id,
+    required this.name,
+    required this.colorValue,
+  });
 
   final String id;
   final String name;
@@ -64,14 +67,14 @@ class Supplier {
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'name': name,
-        'contact_person': contactPerson,
-        'email': email,
-        'phone': phone,
-        'city': city,
-        'lead_time_days': leadTimeDays,
-      };
+    'id': id,
+    'name': name,
+    'contact_person': contactPerson,
+    'email': email,
+    'phone': phone,
+    'city': city,
+    'lead_time_days': leadTimeDays,
+  };
 }
 
 class Product {
@@ -139,17 +142,17 @@ class Product {
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'sku': sku,
-        'name': name,
-        'category_id': categoryId,
-        'supplier_id': supplierId,
-        'unit': unit,
-        'cost_price': costPrice,
-        'sale_price': salePrice,
-        'stock': stock,
-        'reorder_level': reorderLevel,
-      };
+    'id': id,
+    'sku': sku,
+    'name': name,
+    'category_id': categoryId,
+    'supplier_id': supplierId,
+    'unit': unit,
+    'cost_price': costPrice,
+    'sale_price': salePrice,
+    'stock': stock,
+    'reorder_level': reorderLevel,
+  };
 }
 
 class StockMovement {
@@ -172,11 +175,11 @@ class StockMovement {
   final DateTime createdAt;
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'product_id': productId,
-        'type': type.dbValue,
-        'quantity': quantity,
-        'reason': reason,
-        'created_at': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'product_id': productId,
+    'type': type.dbValue,
+    'quantity': quantity,
+    'reason': reason,
+    'created_at': createdAt.toIso8601String(),
+  };
 }

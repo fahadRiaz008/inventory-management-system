@@ -58,10 +58,7 @@ void main() {
         reorderLevel: 3,
       );
       expect(store.skuExists('test-001'), isTrue);
-      expect(
-        store.movements.where((m) => m.productId == product.id).length,
-        1,
-      );
+      expect(store.movements.where((m) => m.productId == product.id).length, 1);
     });
 
     test('supplier with products cannot be deleted', () {
