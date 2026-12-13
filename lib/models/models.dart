@@ -183,3 +183,91 @@ class StockMovement {
     'created_at': createdAt.toIso8601String(),
   };
 }
+
+enum PurchaseOrderStatus { ordered, received, cancelled }
+
+extension PurchaseOrderStatusLabel on PurchaseOrderStatus {
+  String get label => switch (this) {
+    PurchaseOrderStatus.ordered => 'Ordered',
+    PurchaseOrderStatus.received => 'Received',
+    PurchaseOrderStatus.cancelled => 'Cancelled',
+  };
+
+  String get dbValue => name;
+
+  /// 0..1 progress for the Aurora Pipeline timeline.
+  double get pipelineProgress => switch (this) {
+    PurchaseOrderStatus.ordered => 0.5,
+    PurchaseOrderStatus.received => 1,
+    PurchaseOrderStatus.cancelled => 0,
+  };
+}
+
+class PurchaseOrderItem {
+  const PurchaseOrderItem({
+    required this.productId,
+    required this.quantity,
+    required this.unitCost,
+  });
+
+  final String productId;
+  final int quantity;
+  final double unitCost;
+
+  double get lineTotal => quantity * unitCost;
+
+  Map<String, dynamic> toMap() => {
+    'product_id': productId,
+    'quantity': quantity,
+    'unit_cost': unitCost,
+  };
+}
+
+class PurchaseOrder {
+  const PurchaseOrder({
+    required this.id,
+    required this.number,
+    required this.supplierId,
+    required this.items,
+    required this.status,
+    required this.createdAt,
+    required this.expectedAt,
+    this.receivedAt,
+  });
+
+  final String id;
+  final String number;
+  final String supplierId;
+  final List<PurchaseOrderItem> items;
+  final PurchaseOrderStatus status;
+  final DateTime createdAt;
+  final DateTime expectedAt;
+  final DateTime? receivedAt;
+
+  double get total => items.fold(0, (sum, item) => sum + item.lineTotal);
+  int get totalUnits => items.fold(0, (sum, item) => sum + item.quantity);
+  bool get isOpen => status == PurchaseOrderStatus.ordered;
+  bool get isOverdue => isOpen && expectedAt.isBefore(DateTime.now());
+
+  PurchaseOrder copyWith({PurchaseOrderStatus? status, DateTime? receivedAt}) {
+    return PurchaseOrder(
+      id: id,
+      number: number,
+      supplierId: supplierId,
+      items: items,
+      status: status ?? this.status,
+      createdAt: createdAt,
+      expectedAt: expectedAt,
+      receivedAt: receivedAt ?? this.receivedAt,
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'number': number,
+    'supplier_id': supplierId,
+    'status': status.dbValue,
+    'expected_at': expectedAt.toIso8601String(),
+    'received_at': receivedAt?.toIso8601String(),
+  };
+}

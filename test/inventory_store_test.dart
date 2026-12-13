@@ -67,6 +67,47 @@ void main() {
       expect(store.deleteSupplier(supplier.id), isFalse);
     });
 
+    test('receiving a purchase order adds stock exactly once', () {
+      final store = InventoryStore();
+      final order = store.openPurchaseOrders.first;
+      final item = order.items.first;
+      final before = store.productById(item.productId)!.stock;
+      final movementsBefore = store.movements.length;
+
+      expect(store.receivePurchaseOrder(order.id), isNull);
+      expect(store.productById(item.productId)!.stock, before + item.quantity);
+      expect(store.movements.length, movementsBefore + order.items.length);
+      expect(
+        store.purchaseOrders.firstWhere((o) => o.id == order.id).status,
+        PurchaseOrderStatus.received,
+      );
+
+      // Second receive is refused — stock must not double.
+      expect(store.receivePurchaseOrder(order.id), isNotNull);
+      expect(store.productById(item.productId)!.stock, before + item.quantity);
+    });
+
+    test('creating and cancelling a purchase order keeps stock untouched', () {
+      final store = InventoryStore();
+      final product = store.products.first;
+      final order = store.createPurchaseOrder(
+        supplierId: product.supplierId,
+        items: [
+          PurchaseOrderItem(
+            productId: product.id,
+            quantity: 25,
+            unitCost: product.costPrice,
+          ),
+        ],
+        expectedAt: DateTime.now().add(const Duration(days: 3)),
+      );
+      expect(order.number, startsWith('PO-'));
+      expect(order.total, 25 * product.costPrice);
+      expect(store.cancelPurchaseOrder(order.id), isNull);
+      expect(store.productById(product.id)!.stock, product.stock);
+      expect(store.receivePurchaseOrder(order.id), isNotNull);
+    });
+
     test('CSV export has a header and one row per product', () {
       final store = InventoryStore();
       final lines = store.productsCsv().split('\n');

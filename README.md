@@ -24,6 +24,10 @@ https://fahadriaz008.github.io/inventory-management-system/
   be deleted).
 - **Stock Movements** — stock in / stock out / adjustment with reasons,
   over-issue protection, type filters, and received/issued totals.
+- **Purchase Orders** — order from a supplier, watch it flow through the
+  animated **Aurora Pipeline** (Ordered → On the way → Received), then
+  receive it into stock in one tap; every line lands as a stock-in
+  movement, overdue deliveries pulse red, and open-order value is tracked.
 - **Reports** — inventory valuation (cost vs retail), potential gross
   margin, value-by-category breakdown, top products by stock value, a
   reorder list with suggested order quantities and cost, and CSV export.
@@ -57,7 +61,8 @@ movements, so everything works immediately.
    system can share one project with other management systems.
 2. In the Supabase SQL Editor, run [`supabase/schema.sql`](supabase/schema.sql).
    It creates `inv_categories`, `inv_suppliers`, `inv_products` and
-   `inv_stock_movements`, a trigger that keeps product stock in sync with
+   `inv_stock_movements`, `inv_purchase_orders` and
+   `inv_purchase_order_items`, a trigger that keeps product stock in sync with
    movements, Row Level Security policies, and seed data.
 3. Run/build with your project URL and **publishable/anon key** (never the
    service-role key):

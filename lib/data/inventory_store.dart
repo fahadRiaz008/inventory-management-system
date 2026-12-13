@@ -15,38 +15,41 @@ class InventoryStore extends ChangeNotifier {
     List<Supplier>? suppliers,
     List<Product>? products,
     List<StockMovement>? movements,
-  }) : categories = categories ?? List.of(SeedData.categories),
-       suppliers = suppliers ?? List.of(SeedData.suppliers),
-       products = products ?? SeedData.products(),
-       movements = movements ?? SeedData.movements();
+    List<PurchaseOrder>? purchaseOrders,
+  })  : categories = categories ?? List.of(SeedData.categories),
+        suppliers = suppliers ?? List.of(SeedData.suppliers),
+        products = products ?? SeedData.products(),
+        movements = movements ?? SeedData.movements(),
+        purchaseOrders = purchaseOrders ?? SeedData.purchaseOrders();
 
   final List<Category> categories;
   final List<Supplier> suppliers;
   final List<Product> products;
   final List<StockMovement> movements;
+  final List<PurchaseOrder> purchaseOrders;
 
   int _counter = 1000;
   String _nextId(String prefix) => '$prefix-${_counter++}';
 
   // ---- lookups -----------------------------------------------------------
   Category categoryById(String id) => categories.firstWhere(
-    (c) => c.id == id,
-    orElse: () =>
-        const Category(id: '', name: 'Uncategorised', colorValue: 0xFF64748B),
-  );
+        (c) => c.id == id,
+        orElse: () => const Category(
+            id: '', name: 'Uncategorised', colorValue: 0xFF64748B),
+      );
 
   Supplier supplierById(String id) => suppliers.firstWhere(
-    (s) => s.id == id,
-    orElse: () => const Supplier(
-      id: '',
-      name: 'Unknown supplier',
-      contactPerson: '',
-      email: '',
-      phone: '',
-      city: '',
-      leadTimeDays: 0,
-    ),
-  );
+        (s) => s.id == id,
+        orElse: () => const Supplier(
+          id: '',
+          name: 'Unknown supplier',
+          contactPerson: '',
+          email: '',
+          phone: '',
+          city: '',
+          leadTimeDays: 0,
+        ),
+      );
 
   Product? productById(String id) {
     for (final product in products) {
@@ -84,10 +87,10 @@ class InventoryStore extends ChangeNotifier {
       .fold(0, (sum, p) => sum + p.stockValue);
 
   bool skuExists(String sku, {String? exceptProductId}) => products.any(
-    (p) =>
-        p.sku.toLowerCase() == sku.trim().toLowerCase() &&
-        p.id != exceptProductId,
-  );
+        (p) =>
+            p.sku.toLowerCase() == sku.trim().toLowerCase() &&
+            p.id != exceptProductId,
+      );
 
   // ---- products ----------------------------------------------------------
   Product addProduct({
@@ -241,6 +244,87 @@ class InventoryStore extends ChangeNotifier {
     products[index] = product.copyWith(
       stock: newStock,
       updatedAt: DateTime.now(),
+    );
+    notifyListeners();
+    return null;
+  }
+
+  // ---- purchase orders ---------------------------------------------------
+  List<PurchaseOrder> get openPurchaseOrders =>
+      purchaseOrders.where((o) => o.isOpen).toList()
+        ..sort((a, b) => a.expectedAt.compareTo(b.expectedAt));
+  double get openPurchaseOrderValue =>
+      openPurchaseOrders.fold(0, (sum, o) => sum + o.total);
+  int get overduePurchaseOrderCount =>
+      purchaseOrders.where((o) => o.isOverdue).length;
+
+  PurchaseOrder createPurchaseOrder({
+    required String supplierId,
+    required List<PurchaseOrderItem> items,
+    required DateTime expectedAt,
+  }) {
+    final nextNumber =
+        1046 + purchaseOrders.where((o) => o.id.startsWith('po-new')).length;
+    final order = PurchaseOrder(
+      id: _nextId('po-new'),
+      number: 'PO-$nextNumber',
+      supplierId: supplierId,
+      items: List.of(items),
+      status: PurchaseOrderStatus.ordered,
+      createdAt: DateTime.now(),
+      expectedAt: expectedAt,
+    );
+    purchaseOrders.insert(0, order);
+    notifyListeners();
+    return order;
+  }
+
+  /// Marks an open order received: every line lands in stock and is
+  /// recorded as a stock-in movement, exactly once.
+  String? receivePurchaseOrder(String id) {
+    final index = purchaseOrders.indexWhere((o) => o.id == id);
+    if (index < 0) return 'Purchase order not found.';
+    final order = purchaseOrders[index];
+    if (!order.isOpen) {
+      return '${order.number} is already ${order.status.label.toLowerCase()}.';
+    }
+    for (final item in order.items) {
+      final product = productById(item.productId);
+      if (product == null) continue;
+      final productIndex = products.indexWhere((p) => p.id == product.id);
+      products[productIndex] = product.copyWith(
+        stock: product.stock + item.quantity,
+        updatedAt: DateTime.now(),
+      );
+      movements.insert(
+        0,
+        StockMovement(
+          id: _nextId('mov'),
+          productId: product.id,
+          type: MovementType.stockIn,
+          quantity: item.quantity,
+          reason: 'Purchase order ${order.number} received',
+          createdAt: DateTime.now(),
+        ),
+      );
+    }
+    purchaseOrders[index] = order.copyWith(
+      status: PurchaseOrderStatus.received,
+      receivedAt: DateTime.now(),
+    );
+    notifyListeners();
+    return null;
+  }
+
+  String? cancelPurchaseOrder(String id) {
+    final index = purchaseOrders.indexWhere((o) => o.id == id);
+    if (index < 0) return 'Purchase order not found.';
+    final order = purchaseOrders[index];
+    if (!order.isOpen) {
+      return '${order.number} is already ${order.status.label.toLowerCase()}.';
+    }
+    purchaseOrders[index] = order.copyWith(
+      status: PurchaseOrderStatus.cancelled,
     );
     notifyListeners();
     return null;

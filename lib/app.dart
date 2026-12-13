@@ -6,6 +6,7 @@ import 'data/supabase_service.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/movements_screen.dart';
 import 'screens/products_screen.dart';
+import 'screens/purchase_orders_screen.dart';
 import 'screens/reports_screen.dart';
 import 'screens/suppliers_screen.dart';
 import 'widgets/animations.dart';
@@ -51,6 +52,11 @@ const _destinations = [
     Icons.swap_vert_rounded,
     Icons.swap_vert_circle_rounded,
   ),
+  _Destination(
+    'Purchase Orders',
+    Icons.receipt_long_outlined,
+    Icons.receipt_long_rounded,
+  ),
   _Destination('Reports', Icons.assessment_outlined, Icons.assessment_rounded),
 ];
 
@@ -78,6 +84,7 @@ class _AppShellState extends State<AppShell> {
           ProductsScreen(store: widget.store),
           SuppliersScreen(store: widget.store),
           MovementsScreen(store: widget.store),
+          PurchaseOrdersScreen(store: widget.store),
           ReportsScreen(store: widget.store),
         ];
         return LayoutBuilder(
@@ -138,6 +145,8 @@ class _AppShellState extends State<AppShell> {
                         selectedIcon: Icon(d.selectedIcon),
                         label: d.label == 'Stock Movements'
                             ? 'Movements'
+                            : d.label == 'Purchase Orders'
+                            ? 'Orders'
                             : d.label,
                       ),
                   ],

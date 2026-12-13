@@ -405,4 +405,56 @@ class SeedData {
       ),
     ];
   }
+
+  static List<PurchaseOrder> purchaseOrders() {
+    final now = DateTime.now();
+    return [
+      PurchaseOrder(
+        id: 'po-1045',
+        number: 'PO-1045',
+        supplierId: 'sup-techzone',
+        items: const [
+          PurchaseOrderItem(productId: 'prd-002', quantity: 60, unitCost: 980),
+          PurchaseOrderItem(productId: 'prd-001', quantity: 40, unitCost: 1450),
+        ],
+        status: PurchaseOrderStatus.ordered,
+        createdAt: now.subtract(const Duration(days: 1)),
+        expectedAt: now.add(const Duration(days: 2)),
+      ),
+      PurchaseOrder(
+        id: 'po-1044',
+        number: 'PO-1044',
+        supplierId: 'sup-office',
+        items: const [
+          PurchaseOrderItem(productId: 'prd-010', quantity: 80, unitCost: 380),
+        ],
+        status: PurchaseOrderStatus.ordered,
+        createdAt: now.subtract(const Duration(days: 5)),
+        expectedAt: now.subtract(const Duration(days: 1)),
+      ),
+      PurchaseOrder(
+        id: 'po-1042',
+        number: 'PO-1042',
+        supplierId: 'sup-freshmart',
+        items: const [
+          PurchaseOrderItem(productId: 'prd-006', quantity: 60, unitCost: 1650),
+        ],
+        status: PurchaseOrderStatus.received,
+        createdAt: now.subtract(const Duration(days: 3)),
+        expectedAt: now.subtract(const Duration(days: 1)),
+        receivedAt: now.subtract(const Duration(hours: 7)),
+      ),
+      PurchaseOrder(
+        id: 'po-1041',
+        number: 'PO-1041',
+        supplierId: 'sup-glow',
+        items: const [
+          PurchaseOrderItem(productId: 'prd-015', quantity: 30, unitCost: 2600),
+        ],
+        status: PurchaseOrderStatus.cancelled,
+        createdAt: now.subtract(const Duration(days: 6)),
+        expectedAt: now.subtract(const Duration(days: 3)),
+      ),
+    ];
+  }
 }

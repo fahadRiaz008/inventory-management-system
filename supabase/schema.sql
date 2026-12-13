@@ -146,3 +146,41 @@ from (values
 join public.inv_categories c on c.name = seed.category_name
 join public.inv_suppliers s on s.name = seed.supplier_name
 on conflict (sku) do nothing;
+
+-- Purchase orders ------------------------------------------------------------
+create table if not exists public.inv_purchase_orders (
+  id uuid primary key default gen_random_uuid(),
+  number text unique not null,
+  supplier_id uuid not null references public.inv_suppliers (id),
+  status text not null default 'ordered'
+    check (status in ('ordered', 'received', 'cancelled')),
+  expected_at timestamptz not null,
+  received_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.inv_purchase_order_items (
+  id uuid primary key default gen_random_uuid(),
+  purchase_order_id uuid not null
+    references public.inv_purchase_orders (id) on delete cascade,
+  product_id uuid not null references public.inv_products (id),
+  quantity integer not null check (quantity > 0),
+  unit_cost numeric(12, 2) not null check (unit_cost >= 0)
+);
+
+alter table public.inv_purchase_orders enable row level security;
+alter table public.inv_purchase_order_items enable row level security;
+
+drop policy if exists inv_purchase_orders_read on public.inv_purchase_orders;
+create policy inv_purchase_orders_read on public.inv_purchase_orders
+  for select using (true);
+drop policy if exists inv_purchase_orders_write on public.inv_purchase_orders;
+create policy inv_purchase_orders_write on public.inv_purchase_orders
+  for all to authenticated using (true) with check (true);
+
+drop policy if exists inv_po_items_read on public.inv_purchase_order_items;
+create policy inv_po_items_read on public.inv_purchase_order_items
+  for select using (true);
+drop policy if exists inv_po_items_write on public.inv_purchase_order_items;
+create policy inv_po_items_write on public.inv_purchase_order_items
+  for all to authenticated using (true) with check (true);
