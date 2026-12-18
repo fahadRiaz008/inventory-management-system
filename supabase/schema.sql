@@ -184,3 +184,53 @@ create policy inv_po_items_read on public.inv_purchase_order_items
 drop policy if exists inv_po_items_write on public.inv_purchase_order_items;
 create policy inv_po_items_write on public.inv_purchase_order_items
   for all to authenticated using (true) with check (true);
+
+-- Sales orders ---------------------------------------------------------------
+-- Selling counterpart to purchase orders. Stock leaves the shelf exactly
+-- once, when an order ships: the app inserts stock-out movements (reason
+-- "Sales order SO-xxxx shipped") and sets stock_deducted, which guards
+-- against any second deduction. Cancellation is only allowed before
+-- shipping, so no stock ever needs restoring.
+create table if not exists public.inv_sales_orders (
+  id uuid primary key default gen_random_uuid(),
+  number text unique not null,
+  customer_name text not null,
+  status text not null default 'confirmed'
+    check (status in ('confirmed', 'packed', 'shipped', 'delivered', 'cancelled')),
+  due_at timestamptz not null,
+  shipped_at timestamptz,
+  delivered_at timestamptz,
+  stock_deducted boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.inv_sales_order_items (
+  id uuid primary key default gen_random_uuid(),
+  sales_order_id uuid not null
+    references public.inv_sales_orders (id) on delete cascade,
+  product_id uuid not null references public.inv_products (id),
+  quantity integer not null check (quantity > 0),
+  unit_price numeric(12, 2) not null check (unit_price >= 0)
+);
+
+create index if not exists inv_so_items_order_idx
+  on public.inv_sales_order_items (sales_order_id);
+create index if not exists inv_sales_orders_status_idx
+  on public.inv_sales_orders (status, due_at);
+
+alter table public.inv_sales_orders enable row level security;
+alter table public.inv_sales_order_items enable row level security;
+
+drop policy if exists inv_sales_orders_read on public.inv_sales_orders;
+create policy inv_sales_orders_read on public.inv_sales_orders
+  for select using (true);
+drop policy if exists inv_sales_orders_write on public.inv_sales_orders;
+create policy inv_sales_orders_write on public.inv_sales_orders
+  for all to authenticated using (true) with check (true);
+
+drop policy if exists inv_so_items_read on public.inv_sales_order_items;
+create policy inv_so_items_read on public.inv_sales_order_items
+  for select using (true);
+drop policy if exists inv_so_items_write on public.inv_sales_order_items;
+create policy inv_so_items_write on public.inv_sales_order_items
+  for all to authenticated using (true) with check (true);

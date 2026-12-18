@@ -8,6 +8,7 @@ import 'screens/movements_screen.dart';
 import 'screens/products_screen.dart';
 import 'screens/purchase_orders_screen.dart';
 import 'screens/reports_screen.dart';
+import 'screens/sales_orders_screen.dart';
 import 'screens/suppliers_screen.dart';
 import 'widgets/animations.dart';
 
@@ -57,6 +58,11 @@ const _destinations = [
     Icons.receipt_long_outlined,
     Icons.receipt_long_rounded,
   ),
+  _Destination(
+    'Sales Orders',
+    Icons.point_of_sale_outlined,
+    Icons.point_of_sale_rounded,
+  ),
   _Destination('Reports', Icons.assessment_outlined, Icons.assessment_rounded),
 ];
 
@@ -85,6 +91,7 @@ class _AppShellState extends State<AppShell> {
           SuppliersScreen(store: widget.store),
           MovementsScreen(store: widget.store),
           PurchaseOrdersScreen(store: widget.store),
+          SalesOrdersScreen(store: widget.store),
           ReportsScreen(store: widget.store),
         ];
         return LayoutBuilder(
@@ -146,8 +153,10 @@ class _AppShellState extends State<AppShell> {
                         label: d.label == 'Stock Movements'
                             ? 'Movements'
                             : d.label == 'Purchase Orders'
-                            ? 'Orders'
-                            : d.label,
+                                ? 'Orders'
+                                : d.label == 'Sales Orders'
+                                    ? 'Sales'
+                                    : d.label,
                       ),
                   ],
                 ),
@@ -409,11 +418,15 @@ class _Sidebar extends StatelessWidget {
                           size: 19,
                         ),
                         SizedBox(width: 8),
-                        Text(
-                          'Supabase ready',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
+                        Expanded(
+                          child: Text(
+                            'Supabase ready',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],

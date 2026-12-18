@@ -28,6 +28,13 @@ https://fahadriaz008.github.io/inventory-management-system/
   animated **Aurora Pipeline** (Ordered → On the way → Received), then
   receive it into stock in one tap; every line lands as a stock-in
   movement, overdue deliveries pulse red, and open-order value is tracked.
+- **Sales Orders** — sell to customers with multi-line orders validated
+  against available stock (overselling is rejected with a clear message),
+  then dispatch stage by stage along the animated **Aurora Dispatch**
+  courier track (Confirmed → Packed → Shipped → Delivered) with a glowing
+  courier dot riding the gradient beam; stock is deducted exactly once
+  when an order ships, cancellation closes after shipping, and open-order
+  value plus delivered revenue are tracked.
 - **Reports** — inventory valuation (cost vs retail), potential gross
   margin, value-by-category breakdown, top products by stock value, a
   reorder list with suggested order quantities and cost, and CSV export.
@@ -62,7 +69,8 @@ movements, so everything works immediately.
 2. In the Supabase SQL Editor, run [`supabase/schema.sql`](supabase/schema.sql).
    It creates `inv_categories`, `inv_suppliers`, `inv_products` and
    `inv_stock_movements`, `inv_purchase_orders` and
-   `inv_purchase_order_items`, a trigger that keeps product stock in sync with
+   `inv_purchase_order_items`, `inv_sales_orders` and
+   `inv_sales_order_items`, a trigger that keeps product stock in sync with
    movements, Row Level Security policies, and seed data.
 3. Run/build with your project URL and **publishable/anon key** (never the
    service-role key):
@@ -94,9 +102,11 @@ lib/
   main.dart                  entry point (Supabase init + demo fallback)
   app.dart                   app shell, sidebar / bottom navigation
   core/                      theme and formatting helpers
-  models/                    Category, Supplier, Product, StockMovement
+  models/                    Category, Supplier, Product, StockMovement,
+                             PurchaseOrder, SalesOrder
   data/                      seed data, store (state + logic), Supabase service
-  screens/                   dashboard, products, suppliers, movements, reports
+  screens/                   dashboard, products, suppliers, movements,
+                             purchase orders, sales orders, reports
   widgets/                   shared cards, pills, empty states, dialogs helpers
 supabase/schema.sql          tables, trigger, RLS policies, seed data
 docs/github-pages-workflow.yml

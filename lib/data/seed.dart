@@ -457,4 +457,66 @@ class SeedData {
       ),
     ];
   }
+
+  static List<SalesOrder> salesOrders() {
+    final now = DateTime.now();
+    // Seeded shipped/delivered orders carry stockDeducted: true — the seed
+    // stock levels already reflect those units having left the shelf, so
+    // advancing them must never deduct a second time.
+    return [
+      SalesOrder(
+        id: 'so-2086',
+        number: 'SO-2086',
+        customerName: 'City Mart Retail',
+        items: const [
+          SalesOrderItem(productId: 'prd-001', quantity: 20, unitPrice: 2199),
+          SalesOrderItem(productId: 'prd-003', quantity: 6, unitPrice: 4799),
+        ],
+        status: SalesOrderStatus.confirmed,
+        createdAt: now.subtract(const Duration(hours: 5)),
+        dueAt: now.add(const Duration(days: 2)),
+      ),
+      SalesOrder(
+        id: 'so-2084',
+        number: 'SO-2084',
+        customerName: 'Bright Office Solutions',
+        items: const [
+          SalesOrderItem(productId: 'prd-008', quantity: 40, unitPrice: 1450),
+          SalesOrderItem(productId: 'prd-009', quantity: 30, unitPrice: 650),
+        ],
+        status: SalesOrderStatus.packed,
+        createdAt: now.subtract(const Duration(days: 1)),
+        dueAt: now.add(const Duration(days: 1)),
+      ),
+      SalesOrder(
+        id: 'so-2081',
+        number: 'SO-2081',
+        customerName: 'Home Essentials Store',
+        items: const [
+          SalesOrderItem(productId: 'prd-011', quantity: 10, unitPrice: 3499),
+          SalesOrderItem(productId: 'prd-012', quantity: 8, unitPrice: 2699),
+        ],
+        status: SalesOrderStatus.shipped,
+        createdAt: now.subtract(const Duration(days: 3)),
+        dueAt: now.add(const Duration(days: 1)),
+        shippedAt: now.subtract(const Duration(days: 1)),
+        stockDeducted: true,
+      ),
+      SalesOrder(
+        id: 'so-2078',
+        number: 'SO-2078',
+        customerName: 'Al-Noor General Store',
+        items: const [
+          SalesOrderItem(productId: 'prd-005', quantity: 25, unitPrice: 2650),
+          SalesOrderItem(productId: 'prd-006', quantity: 20, unitPrice: 1999),
+        ],
+        status: SalesOrderStatus.delivered,
+        createdAt: now.subtract(const Duration(days: 6)),
+        dueAt: now.subtract(const Duration(days: 2)),
+        shippedAt: now.subtract(const Duration(days: 4)),
+        deliveredAt: now.subtract(const Duration(days: 2)),
+        stockDeducted: true,
+      ),
+    ];
+  }
 }

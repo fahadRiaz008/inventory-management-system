@@ -29,11 +29,10 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
   @override
   Widget build(BuildContext context) {
     final store = widget.store;
-    final orders =
-        store.purchaseOrders
-            .where((o) => _filter == null || o.status == _filter)
-            .toList()
-          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final orders = store.purchaseOrders
+        .where((o) => _filter == null || o.status == _filter)
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
     return ListView(
       padding: const EdgeInsets.all(24),
@@ -147,9 +146,8 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setLocal) {
-          final supplierProducts = store.products
-              .where((p) => p.supplierId == supplierId)
-              .toList();
+          final supplierProducts =
+              store.products.where((p) => p.supplierId == supplierId).toList();
           final product = store.productById(productId) ?? store.products.first;
           final qty = int.tryParse(quantity.text.trim()) ?? 0;
           return AlertDialog(
@@ -185,10 +183,9 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                       initialValue: productId,
                       decoration: const InputDecoration(labelText: 'Product'),
                       items: [
-                        for (final p
-                            in supplierProducts.isEmpty
-                                ? store.products
-                                : supplierProducts)
+                        for (final p in supplierProducts.isEmpty
+                            ? store.products
+                            : supplierProducts)
                           DropdownMenuItem(
                             value: p.id,
                             child: Text(
@@ -207,8 +204,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       decoration: InputDecoration(
                         labelText: 'Quantity (${product.unit})',
-                        helperText:
-                            'Unit cost ${money(product.costPrice)} · '
+                        helperText: 'Unit cost ${money(product.costPrice)} · '
                             'total ${money(product.costPrice * qty)} · '
                             'expected in ${store.supplierById(supplierId).leadTimeDays} days',
                       ),
@@ -255,7 +251,9 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
         },
       ),
     );
-    quantity.dispose();
+    // Dispose after the dialog's exit animation finishes rebuilding the
+    // field, otherwise it touches a disposed controller.
+    Future<void>.delayed(const Duration(milliseconds: 500), quantity.dispose);
     if (created == true && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -273,11 +271,11 @@ class _OrderCard extends StatelessWidget {
   final PurchaseOrder order;
 
   Color get _statusColor => switch (order.status) {
-    PurchaseOrderStatus.ordered =>
-      order.isOverdue ? AppColors.danger : AppColors.primary,
-    PurchaseOrderStatus.received => AppColors.success,
-    PurchaseOrderStatus.cancelled => AppColors.muted,
-  };
+        PurchaseOrderStatus.ordered =>
+          order.isOverdue ? AppColors.danger : AppColors.primary,
+        PurchaseOrderStatus.received => AppColors.success,
+        PurchaseOrderStatus.cancelled => AppColors.muted,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -556,9 +554,8 @@ class _AuroraPipeline extends StatelessWidget {
                       fontWeight: progress * 2 >= i
                           ? FontWeight.w700
                           : FontWeight.normal,
-                      color: progress * 2 >= i
-                          ? AppColors.ink
-                          : AppColors.muted,
+                      color:
+                          progress * 2 >= i ? AppColors.ink : AppColors.muted,
                     ),
                   ),
                 ],

@@ -271,3 +271,134 @@ class PurchaseOrder {
     'received_at': receivedAt?.toIso8601String(),
   };
 }
+
+enum SalesOrderStatus { confirmed, packed, shipped, delivered, cancelled }
+
+extension SalesOrderStatusLabel on SalesOrderStatus {
+  String get label => switch (this) {
+    SalesOrderStatus.confirmed => 'Confirmed',
+    SalesOrderStatus.packed => 'Packed',
+    SalesOrderStatus.shipped => 'Shipped',
+    SalesOrderStatus.delivered => 'Delivered',
+    SalesOrderStatus.cancelled => 'Cancelled',
+  };
+
+  String get dbValue => name;
+
+  /// Position on the Aurora Dispatch track (0..3), or -1 when cancelled.
+  int get stageIndex => switch (this) {
+    SalesOrderStatus.confirmed => 0,
+    SalesOrderStatus.packed => 1,
+    SalesOrderStatus.shipped => 2,
+    SalesOrderStatus.delivered => 3,
+    SalesOrderStatus.cancelled => -1,
+  };
+
+  /// 0..1 progress for the Aurora Dispatch track.
+  double get dispatchProgress => stageIndex < 0 ? 0 : stageIndex / 3;
+
+  /// The next stage when advancing, or null at a terminal status.
+  SalesOrderStatus? get next => switch (this) {
+    SalesOrderStatus.confirmed => SalesOrderStatus.packed,
+    SalesOrderStatus.packed => SalesOrderStatus.shipped,
+    SalesOrderStatus.shipped => SalesOrderStatus.delivered,
+    SalesOrderStatus.delivered => null,
+    SalesOrderStatus.cancelled => null,
+  };
+}
+
+class SalesOrderItem {
+  const SalesOrderItem({
+    required this.productId,
+    required this.quantity,
+    required this.unitPrice,
+  });
+
+  final String productId;
+  final int quantity;
+  final double unitPrice;
+
+  double get lineTotal => quantity * unitPrice;
+
+  Map<String, dynamic> toMap() => {
+    'product_id': productId,
+    'quantity': quantity,
+    'unit_price': unitPrice,
+  };
+}
+
+class SalesOrder {
+  const SalesOrder({
+    required this.id,
+    required this.number,
+    required this.customerName,
+    required this.items,
+    required this.status,
+    required this.createdAt,
+    required this.dueAt,
+    this.shippedAt,
+    this.deliveredAt,
+    this.stockDeducted = false,
+  });
+
+  final String id;
+  final String number;
+  final String customerName;
+  final List<SalesOrderItem> items;
+  final SalesOrderStatus status;
+  final DateTime createdAt;
+  final DateTime dueAt;
+  final DateTime? shippedAt;
+  final DateTime? deliveredAt;
+
+  /// True once the shipped units have left stock. Guards the deduction so
+  /// it happens exactly once — seeded shipped/delivered orders carry this
+  /// as true because the seed stock already reflects them.
+  final bool stockDeducted;
+
+  double get total => items.fold(0, (sum, item) => sum + item.lineTotal);
+  int get totalUnits => items.fold(0, (sum, item) => sum + item.quantity);
+
+  /// Still travelling through the dispatch stages.
+  bool get isOpen =>
+      status == SalesOrderStatus.confirmed ||
+      status == SalesOrderStatus.packed ||
+      status == SalesOrderStatus.shipped;
+
+  /// Cancellation is only possible before the order ships.
+  bool get canCancel =>
+      status == SalesOrderStatus.confirmed || status == SalesOrderStatus.packed;
+
+  bool get isOverdue => isOpen && dueAt.isBefore(DateTime.now());
+
+  SalesOrder copyWith({
+    SalesOrderStatus? status,
+    DateTime? shippedAt,
+    DateTime? deliveredAt,
+    bool? stockDeducted,
+  }) {
+    return SalesOrder(
+      id: id,
+      number: number,
+      customerName: customerName,
+      items: items,
+      status: status ?? this.status,
+      createdAt: createdAt,
+      dueAt: dueAt,
+      shippedAt: shippedAt ?? this.shippedAt,
+      deliveredAt: deliveredAt ?? this.deliveredAt,
+      stockDeducted: stockDeducted ?? this.stockDeducted,
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'number': number,
+    'customer_name': customerName,
+    'status': status.dbValue,
+    'due_at': dueAt.toIso8601String(),
+    'shipped_at': shippedAt?.toIso8601String(),
+    'delivered_at': deliveredAt?.toIso8601String(),
+    'stock_deducted': stockDeducted,
+  };
+}
