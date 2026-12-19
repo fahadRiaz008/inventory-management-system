@@ -2,16 +2,16 @@ enum MovementType { stockIn, stockOut, adjustment }
 
 extension MovementTypeLabel on MovementType {
   String get label => switch (this) {
-    MovementType.stockIn => 'Stock In',
-    MovementType.stockOut => 'Stock Out',
-    MovementType.adjustment => 'Adjustment',
-  };
+        MovementType.stockIn => 'Stock In',
+        MovementType.stockOut => 'Stock Out',
+        MovementType.adjustment => 'Adjustment',
+      };
 
   String get dbValue => switch (this) {
-    MovementType.stockIn => 'in',
-    MovementType.stockOut => 'out',
-    MovementType.adjustment => 'adjustment',
-  };
+        MovementType.stockIn => 'in',
+        MovementType.stockOut => 'out',
+        MovementType.adjustment => 'adjustment',
+      };
 }
 
 class Category {
@@ -67,14 +67,14 @@ class Supplier {
   }
 
   Map<String, dynamic> toMap() => {
-    'id': id,
-    'name': name,
-    'contact_person': contactPerson,
-    'email': email,
-    'phone': phone,
-    'city': city,
-    'lead_time_days': leadTimeDays,
-  };
+        'id': id,
+        'name': name,
+        'contact_person': contactPerson,
+        'email': email,
+        'phone': phone,
+        'city': city,
+        'lead_time_days': leadTimeDays,
+      };
 }
 
 class Product {
@@ -142,17 +142,17 @@ class Product {
   }
 
   Map<String, dynamic> toMap() => {
-    'id': id,
-    'sku': sku,
-    'name': name,
-    'category_id': categoryId,
-    'supplier_id': supplierId,
-    'unit': unit,
-    'cost_price': costPrice,
-    'sale_price': salePrice,
-    'stock': stock,
-    'reorder_level': reorderLevel,
-  };
+        'id': id,
+        'sku': sku,
+        'name': name,
+        'category_id': categoryId,
+        'supplier_id': supplierId,
+        'unit': unit,
+        'cost_price': costPrice,
+        'sale_price': salePrice,
+        'stock': stock,
+        'reorder_level': reorderLevel,
+      };
 }
 
 class StockMovement {
@@ -175,32 +175,32 @@ class StockMovement {
   final DateTime createdAt;
 
   Map<String, dynamic> toMap() => {
-    'id': id,
-    'product_id': productId,
-    'type': type.dbValue,
-    'quantity': quantity,
-    'reason': reason,
-    'created_at': createdAt.toIso8601String(),
-  };
+        'id': id,
+        'product_id': productId,
+        'type': type.dbValue,
+        'quantity': quantity,
+        'reason': reason,
+        'created_at': createdAt.toIso8601String(),
+      };
 }
 
 enum PurchaseOrderStatus { ordered, received, cancelled }
 
 extension PurchaseOrderStatusLabel on PurchaseOrderStatus {
   String get label => switch (this) {
-    PurchaseOrderStatus.ordered => 'Ordered',
-    PurchaseOrderStatus.received => 'Received',
-    PurchaseOrderStatus.cancelled => 'Cancelled',
-  };
+        PurchaseOrderStatus.ordered => 'Ordered',
+        PurchaseOrderStatus.received => 'Received',
+        PurchaseOrderStatus.cancelled => 'Cancelled',
+      };
 
   String get dbValue => name;
 
   /// 0..1 progress for the Aurora Pipeline timeline.
   double get pipelineProgress => switch (this) {
-    PurchaseOrderStatus.ordered => 0.5,
-    PurchaseOrderStatus.received => 1,
-    PurchaseOrderStatus.cancelled => 0,
-  };
+        PurchaseOrderStatus.ordered => 0.5,
+        PurchaseOrderStatus.received => 1,
+        PurchaseOrderStatus.cancelled => 0,
+      };
 }
 
 class PurchaseOrderItem {
@@ -217,10 +217,10 @@ class PurchaseOrderItem {
   double get lineTotal => quantity * unitCost;
 
   Map<String, dynamic> toMap() => {
-    'product_id': productId,
-    'quantity': quantity,
-    'unit_cost': unitCost,
-  };
+        'product_id': productId,
+        'quantity': quantity,
+        'unit_cost': unitCost,
+      };
 }
 
 class PurchaseOrder {
@@ -263,48 +263,48 @@ class PurchaseOrder {
   }
 
   Map<String, dynamic> toMap() => {
-    'id': id,
-    'number': number,
-    'supplier_id': supplierId,
-    'status': status.dbValue,
-    'expected_at': expectedAt.toIso8601String(),
-    'received_at': receivedAt?.toIso8601String(),
-  };
+        'id': id,
+        'number': number,
+        'supplier_id': supplierId,
+        'status': status.dbValue,
+        'expected_at': expectedAt.toIso8601String(),
+        'received_at': receivedAt?.toIso8601String(),
+      };
 }
 
 enum SalesOrderStatus { confirmed, packed, shipped, delivered, cancelled }
 
 extension SalesOrderStatusLabel on SalesOrderStatus {
   String get label => switch (this) {
-    SalesOrderStatus.confirmed => 'Confirmed',
-    SalesOrderStatus.packed => 'Packed',
-    SalesOrderStatus.shipped => 'Shipped',
-    SalesOrderStatus.delivered => 'Delivered',
-    SalesOrderStatus.cancelled => 'Cancelled',
-  };
+        SalesOrderStatus.confirmed => 'Confirmed',
+        SalesOrderStatus.packed => 'Packed',
+        SalesOrderStatus.shipped => 'Shipped',
+        SalesOrderStatus.delivered => 'Delivered',
+        SalesOrderStatus.cancelled => 'Cancelled',
+      };
 
   String get dbValue => name;
 
   /// Position on the Aurora Dispatch track (0..3), or -1 when cancelled.
   int get stageIndex => switch (this) {
-    SalesOrderStatus.confirmed => 0,
-    SalesOrderStatus.packed => 1,
-    SalesOrderStatus.shipped => 2,
-    SalesOrderStatus.delivered => 3,
-    SalesOrderStatus.cancelled => -1,
-  };
+        SalesOrderStatus.confirmed => 0,
+        SalesOrderStatus.packed => 1,
+        SalesOrderStatus.shipped => 2,
+        SalesOrderStatus.delivered => 3,
+        SalesOrderStatus.cancelled => -1,
+      };
 
   /// 0..1 progress for the Aurora Dispatch track.
   double get dispatchProgress => stageIndex < 0 ? 0 : stageIndex / 3;
 
   /// The next stage when advancing, or null at a terminal status.
   SalesOrderStatus? get next => switch (this) {
-    SalesOrderStatus.confirmed => SalesOrderStatus.packed,
-    SalesOrderStatus.packed => SalesOrderStatus.shipped,
-    SalesOrderStatus.shipped => SalesOrderStatus.delivered,
-    SalesOrderStatus.delivered => null,
-    SalesOrderStatus.cancelled => null,
-  };
+        SalesOrderStatus.confirmed => SalesOrderStatus.packed,
+        SalesOrderStatus.packed => SalesOrderStatus.shipped,
+        SalesOrderStatus.shipped => SalesOrderStatus.delivered,
+        SalesOrderStatus.delivered => null,
+        SalesOrderStatus.cancelled => null,
+      };
 }
 
 class SalesOrderItem {
@@ -321,10 +321,10 @@ class SalesOrderItem {
   double get lineTotal => quantity * unitPrice;
 
   Map<String, dynamic> toMap() => {
-    'product_id': productId,
-    'quantity': quantity,
-    'unit_price': unitPrice,
-  };
+        'product_id': productId,
+        'quantity': quantity,
+        'unit_price': unitPrice,
+      };
 }
 
 class SalesOrder {
@@ -392,13 +392,13 @@ class SalesOrder {
   }
 
   Map<String, dynamic> toMap() => {
-    'id': id,
-    'number': number,
-    'customer_name': customerName,
-    'status': status.dbValue,
-    'due_at': dueAt.toIso8601String(),
-    'shipped_at': shippedAt?.toIso8601String(),
-    'delivered_at': deliveredAt?.toIso8601String(),
-    'stock_deducted': stockDeducted,
-  };
+        'id': id,
+        'number': number,
+        'customer_name': customerName,
+        'status': status.dbValue,
+        'due_at': dueAt.toIso8601String(),
+        'shipped_at': shippedAt?.toIso8601String(),
+        'delivered_at': deliveredAt?.toIso8601String(),
+        'stock_deducted': stockDeducted,
+      };
 }

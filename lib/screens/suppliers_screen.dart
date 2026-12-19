@@ -21,18 +21,18 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
   @override
   Widget build(BuildContext context) {
     final query = _query.trim().toLowerCase();
-    final suppliers =
-        widget.store.suppliers.where((s) {
-          return query.isEmpty ||
-              s.name.toLowerCase().contains(query) ||
-              s.contactPerson.toLowerCase().contains(query) ||
-              s.city.toLowerCase().contains(query);
-        }).toList()..sort(
-          (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
-        );
+    final suppliers = widget.store.suppliers.where((s) {
+      return query.isEmpty ||
+          s.name.toLowerCase().contains(query) ||
+          s.contactPerson.toLowerCase().contains(query) ||
+          s.city.toLowerCase().contains(query);
+    }).toList()
+      ..sort(
+        (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+      );
 
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: pagePadding(context),
       children: [
         PageHeader(
           title: 'Suppliers',
@@ -69,8 +69,8 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
               final columns = constraints.maxWidth >= 1150
                   ? 3
                   : constraints.maxWidth >= 720
-                  ? 2
-                  : 1;
+                      ? 2
+                      : 1;
               final width =
                   (constraints.maxWidth - (columns - 1) * 16) / columns;
               return Wrap(
@@ -105,7 +105,7 @@ class _SupplierCard extends StatelessWidget {
     final count = store.productCountForSupplier(supplier.id);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(isMobile(context) ? 16 : 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

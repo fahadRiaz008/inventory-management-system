@@ -19,7 +19,7 @@ class ReportsScreen extends StatelessWidget {
     final grossMargin = store.retailValue - store.stockValue;
 
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: pagePadding(context),
       children: [
         PageHeader(
           title: 'Reports',
@@ -32,11 +32,13 @@ class ReportsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         Wrap(
-          spacing: 16,
-          runSpacing: 16,
+          spacing: isMobile(context) ? 12 : 16,
+          runSpacing: isMobile(context) ? 12 : 16,
           children: [
             SizedBox(
-              width: 270,
+              width: isMobile(context)
+                  ? (MediaQuery.sizeOf(context).width - 44) / 2
+                  : 270,
               child: StatCard(
                 label: 'Inventory value (cost)',
                 value: money(store.stockValue),
@@ -45,7 +47,9 @@ class ReportsScreen extends StatelessWidget {
               ),
             ),
             SizedBox(
-              width: 270,
+              width: isMobile(context)
+                  ? (MediaQuery.sizeOf(context).width - 44) / 2
+                  : 270,
               child: StatCard(
                 label: 'Retail value',
                 value: money(store.retailValue),
@@ -54,7 +58,9 @@ class ReportsScreen extends StatelessWidget {
               ),
             ),
             SizedBox(
-              width: 270,
+              width: isMobile(context)
+                  ? (MediaQuery.sizeOf(context).width - 44) / 2
+                  : 270,
               child: StatCard(
                 label: 'Potential gross margin',
                 value: money(grossMargin),
@@ -66,7 +72,9 @@ class ReportsScreen extends StatelessWidget {
               ),
             ),
             SizedBox(
-              width: 270,
+              width: isMobile(context)
+                  ? (MediaQuery.sizeOf(context).width - 44) / 2
+                  : 270,
               child: StatCard(
                 label: 'Products to reorder',
                 value: '${reorder.length}',
@@ -165,7 +173,8 @@ class ReportsScreen extends StatelessWidget {
         const SizedBox(height: 20),
         SectionCard(
           title: 'Reorder list',
-          subtitle: 'Products at or below their reorder level, with suggested order quantities',
+          subtitle:
+              'Products at or below their reorder level, with suggested order quantities',
           child: reorder.isEmpty
               ? const Row(
                   children: [
@@ -308,9 +317,8 @@ class _CategoryReportRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final category = store.categoryById(categoryId);
-    final products = store.products
-        .where((p) => p.categoryId == categoryId)
-        .toList();
+    final products =
+        store.products.where((p) => p.categoryId == categoryId).toList();
     final units = products.fold(0, (sum, p) => sum + p.stock);
     final value = products.fold<double>(0, (sum, p) => sum + p.stockValue);
     final share = store.stockValue <= 0 ? 0.0 : value / store.stockValue;

@@ -24,7 +24,7 @@ class DashboardScreen extends StatelessWidget {
     final low = store.lowStockProducts;
     final recent = store.recentMovements.take(6).toList();
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: pagePadding(context),
       children: [
         _HeroBanner(store: store, onNavigate: onNavigate),
         const SizedBox(height: 20),
@@ -32,10 +32,12 @@ class DashboardScreen extends StatelessWidget {
           builder: (context, constraints) {
             final columns = constraints.maxWidth >= 1100
                 ? 4
-                : constraints.maxWidth >= 620
-                ? 2
-                : 1;
-            final width = (constraints.maxWidth - (columns - 1) * 16) / columns;
+                : constraints.maxWidth >= 320
+                    ? 2
+                    : 1;
+            final gap = constraints.maxWidth < 600 ? 12.0 : 16.0;
+            final width =
+                (constraints.maxWidth - (columns - 1) * gap) / columns;
             final cards = [
               StatCard(
                 label: 'Total products',
@@ -75,8 +77,8 @@ class DashboardScreen extends StatelessWidget {
               ),
             ];
             return Wrap(
-              spacing: 16,
-              runSpacing: 16,
+              spacing: gap,
+              runSpacing: gap,
               children: [
                 for (var i = 0; i < cards.length; i++)
                   SizedBox(
@@ -201,7 +203,7 @@ class _HeroBanner extends StatelessWidget {
         children: [
           const Positioned.fill(child: AuroraOrbs()),
           Padding(
-            padding: const EdgeInsets.all(28),
+            padding: EdgeInsets.all(isMobile(context) ? 20 : 28),
             child: Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -213,11 +215,11 @@ class _HeroBanner extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Inventory at a glance',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 30,
+                          fontSize: isMobile(context) ? 24 : 30,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.5,
                         ),
@@ -260,7 +262,7 @@ class _HeroBanner extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                            onPressed: () => onNavigate(4),
+                            onPressed: () => onNavigate(6),
                             icon: const Icon(Icons.assessment_outlined),
                             label: const Text('Open reports'),
                           ),
@@ -269,32 +271,33 @@ class _HeroBanner extends StatelessWidget {
                     ],
                   ),
                 ),
-                GentleFloat(
-                  distance: 8,
-                  child: Container(
-                    width: 132,
-                    height: 132,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.35),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.white.withValues(alpha: 0.18),
-                          blurRadius: 34,
-                          spreadRadius: 4,
+                if (!isMobile(context))
+                  GentleFloat(
+                    distance: 8,
+                    child: Container(
+                      width: 132,
+                      height: 132,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.16),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.35),
                         ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.warehouse_rounded,
-                      size: 62,
-                      color: Colors.white,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.white.withValues(alpha: 0.18),
+                            blurRadius: 34,
+                            spreadRadius: 4,
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.warehouse_rounded,
+                        size: 62,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),
@@ -439,13 +442,13 @@ class MovementRow extends StatelessWidget {
     final color = movement.type == MovementType.adjustment
         ? AppColors.warning
         : isIn
-        ? AppColors.success
-        : AppColors.danger;
+            ? AppColors.success
+            : AppColors.danger;
     final icon = movement.type == MovementType.adjustment
         ? Icons.tune_rounded
         : isIn
-        ? Icons.arrow_downward_rounded
-        : Icons.arrow_upward_rounded;
+            ? Icons.arrow_downward_rounded
+            : Icons.arrow_upward_rounded;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(

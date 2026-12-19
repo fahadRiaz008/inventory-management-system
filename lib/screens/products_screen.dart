@@ -26,25 +26,24 @@ class _ProductsScreenState extends State<ProductsScreen> {
   List<Product> get _filtered {
     final query = _query.trim().toLowerCase();
     return widget.store.products.where((p) {
-        final matchesQuery =
-            query.isEmpty ||
-            p.name.toLowerCase().contains(query) ||
-            p.sku.toLowerCase().contains(query) ||
-            widget.store
-                .supplierById(p.supplierId)
-                .name
-                .toLowerCase()
-                .contains(query);
-        final matchesCategory =
-            _categoryId == null || p.categoryId == _categoryId;
-        final matchesStatus = switch (_status) {
-          _StatusFilter.all => true,
-          _StatusFilter.inStock => !p.isLowStock && !p.isOutOfStock,
-          _StatusFilter.low => p.isLowStock,
-          _StatusFilter.out => p.isOutOfStock,
-        };
-        return matchesQuery && matchesCategory && matchesStatus;
-      }).toList()
+      final matchesQuery = query.isEmpty ||
+          p.name.toLowerCase().contains(query) ||
+          p.sku.toLowerCase().contains(query) ||
+          widget.store
+              .supplierById(p.supplierId)
+              .name
+              .toLowerCase()
+              .contains(query);
+      final matchesCategory =
+          _categoryId == null || p.categoryId == _categoryId;
+      final matchesStatus = switch (_status) {
+        _StatusFilter.all => true,
+        _StatusFilter.inStock => !p.isLowStock && !p.isOutOfStock,
+        _StatusFilter.low => p.isLowStock,
+        _StatusFilter.out => p.isOutOfStock,
+      };
+      return matchesQuery && matchesCategory && matchesStatus;
+    }).toList()
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   }
 
@@ -52,7 +51,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   Widget build(BuildContext context) {
     final products = _filtered;
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: pagePadding(context),
       children: [
         PageHeader(
           title: 'Products',
@@ -67,47 +66,46 @@ class _ProductsScreenState extends State<ProductsScreen> {
         const SizedBox(height: 20),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              crossAxisAlignment: WrapCrossAlignment.center,
+            padding: EdgeInsets.all(isMobile(context) ? 12 : 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
-                  width: 320,
-                  child: TextField(
-                    onChanged: (value) => setState(() => _query = value),
-                    decoration: const InputDecoration(
-                      hintText: 'Search name, SKU or supplier…',
-                      prefixIcon: Icon(Icons.search_rounded),
-                      isDense: true,
+                TextField(
+                  onChanged: (value) => setState(() => _query = value),
+                  decoration: const InputDecoration(
+                    hintText: 'Search name, SKU or supplier…',
+                    prefixIcon: Icon(Icons.search_rounded),
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ChipScroller(
+                  children: [
+                    ChoiceChip(
+                      label: const Text('All categories'),
+                      selected: _categoryId == null,
+                      onSelected: (_) => setState(() => _categoryId = null),
                     ),
-                  ),
+                    for (final category in widget.store.categories)
+                      ChoiceChip(
+                        label: Text(category.name),
+                        selected: _categoryId == category.id,
+                        onSelected: (_) =>
+                            setState(() => _categoryId = category.id),
+                      ),
+                    for (final (filter, label) in [
+                      (_StatusFilter.all, 'All stock'),
+                      (_StatusFilter.inStock, 'In stock'),
+                      (_StatusFilter.low, 'Low'),
+                      (_StatusFilter.out, 'Out'),
+                    ])
+                      ChoiceChip(
+                        label: Text(label),
+                        selected: _status == filter,
+                        onSelected: (_) => setState(() => _status = filter),
+                      ),
+                  ],
                 ),
-                ChoiceChip(
-                  label: const Text('All categories'),
-                  selected: _categoryId == null,
-                  onSelected: (_) => setState(() => _categoryId = null),
-                ),
-                for (final category in widget.store.categories)
-                  ChoiceChip(
-                    label: Text(category.name),
-                    selected: _categoryId == category.id,
-                    onSelected: (_) =>
-                        setState(() => _categoryId = category.id),
-                  ),
-                const SizedBox(width: 8),
-                for (final (filter, label) in [
-                  (_StatusFilter.all, 'All stock'),
-                  (_StatusFilter.inStock, 'In stock'),
-                  (_StatusFilter.low, 'Low'),
-                  (_StatusFilter.out, 'Out'),
-                ])
-                  ChoiceChip(
-                    label: Text(label),
-                    selected: _status == filter,
-                    onSelected: (_) => setState(() => _status = filter),
-                  ),
               ],
             ),
           ),
@@ -161,10 +159,17 @@ class _ProductRow extends StatelessWidget {
     return InkWell(
       onTap: () => showProductDetail(context, store, product),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: EdgeInsets.symmetric(
+          horizontal: isMobile(context) ? 12 : 16,
+          vertical: isMobile(context) ? 12 : 14,
+        ),
         child: Row(
           children: [
-            AvatarBadge(name: product.name, color: Color(category.colorValue)),
+            AvatarBadge(
+              name: product.name,
+              color: Color(category.colorValue),
+              size: isMobile(context) ? 40 : 44,
+            ),
             const SizedBox(width: 14),
             Expanded(
               flex: 5,
@@ -192,13 +197,14 @@ class _ProductRow extends StatelessWidget {
                         ),
                       ),
                       CategoryChip(category: category),
-                      Text(
-                        supplier.name,
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 12,
+                      if (!isMobile(context))
+                        Text(
+                          supplier.name,
+                          style: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 12,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ],
@@ -213,19 +219,20 @@ class _ProductRow extends StatelessWidget {
                     money(product.salePrice),
                     style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
-                  Text(
-                    'cost ${money(product.costPrice)} • ${product.marginPercent.toStringAsFixed(0)}% margin',
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 12,
+                  if (!isMobile(context))
+                    Text(
+                      'cost ${money(product.costPrice)} • ${product.marginPercent.toStringAsFixed(0)}% margin',
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 12,
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
-            const SizedBox(width: 18),
+            SizedBox(width: isMobile(context) ? 10 : 18),
             SizedBox(
-              width: 120,
+              width: isMobile(context) ? 92 : 120,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -288,15 +295,18 @@ void showProductDetail(
 ) {
   final category = store.categoryById(product.categoryId);
   final supplier = store.supplierById(product.supplierId);
-  final history = store.recentMovements
-      .where((m) => m.productId == product.id)
-      .take(5);
+  final history =
+      store.recentMovements.where((m) => m.productId == product.id).take(5);
   showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
       title: Row(
         children: [
-          AvatarBadge(name: product.name, color: Color(category.colorValue)),
+          AvatarBadge(
+            name: product.name,
+            color: Color(category.colorValue),
+            size: isMobile(context) ? 40 : 44,
+          ),
           const SizedBox(width: 14),
           Expanded(child: Text(product.name)),
           StatusPill(product: product),

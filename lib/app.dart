@@ -143,6 +143,9 @@ class _AppShellState extends State<AppShell> {
                 ),
                 body: body,
                 bottomNavigationBar: NavigationBar(
+                  height: 66,
+                  labelBehavior:
+                      NavigationDestinationLabelBehavior.onlyShowSelected,
                   selectedIndex: _index,
                   onDestinationSelected: _select,
                   destinations: [
@@ -189,16 +192,25 @@ class _DemoBanner extends StatelessWidget {
     return Container(
       width: double.infinity,
       color: const Color(0xFFFFFBEB),
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 9),
-      child: const Row(
+      padding: EdgeInsets.symmetric(
+        horizontal: MediaQuery.sizeOf(context).width < 600 ? 16 : 24,
+        vertical: 8,
+      ),
+      child: Row(
         children: [
-          Icon(Icons.info_outline_rounded, size: 17, color: AppColors.warning),
-          SizedBox(width: 9),
+          const Icon(
+            Icons.info_outline_rounded,
+            size: 16,
+            color: AppColors.warning,
+          ),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Demo mode — realistic sample data. Add Supabase keys with '
-              '--dart-define=SUPABASE_URL / SUPABASE_ANON_KEY to connect the live database.',
-              style: TextStyle(fontSize: 13, color: Color(0xFF92400E)),
+              MediaQuery.sizeOf(context).width < 600
+                  ? 'Demo mode — sample data'
+                  : 'Demo mode — realistic sample data. Add Supabase keys with '
+                      '--dart-define=SUPABASE_URL / SUPABASE_ANON_KEY to connect the live database.',
+              style: const TextStyle(fontSize: 12.5, color: Color(0xFF92400E)),
             ),
           ),
         ],

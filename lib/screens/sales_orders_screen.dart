@@ -39,7 +39,7 @@ class _SalesOrdersScreenState extends State<SalesOrdersScreen> {
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: pagePadding(context),
       children: [
         PageHeader(
           title: 'Sales Orders',
@@ -53,7 +53,11 @@ class _SalesOrdersScreenState extends State<SalesOrdersScreen> {
         const SizedBox(height: 20),
         LayoutBuilder(
           builder: (context, constraints) {
-            final columns = constraints.maxWidth >= 900 ? 3 : 1;
+            final columns = constraints.maxWidth >= 900
+                ? 3
+                : constraints.maxWidth >= 320
+                    ? 2
+                    : 1;
             final width = (constraints.maxWidth - (columns - 1) * 16) / columns;
             final cards = [
               StatCard(
@@ -98,9 +102,7 @@ class _SalesOrdersScreenState extends State<SalesOrdersScreen> {
           },
         ),
         const SizedBox(height: 20),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        ChipScroller(
           children: [
             ChoiceChip(
               label: const Text('All'),
@@ -512,7 +514,7 @@ class _OrderCard extends StatelessWidget {
       glowColor: _statusColor,
       child: Card(
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(isMobile(context) ? 16 : 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -606,11 +608,12 @@ class _OrderCard extends StatelessWidget {
                           style: const TextStyle(color: AppColors.ink),
                         ),
                       ),
-                      Text(
-                        '${item.quantity} × ${money(item.unitPrice)}',
-                        style: const TextStyle(color: AppColors.muted),
-                      ),
-                      const SizedBox(width: 14),
+                      if (!isMobile(context))
+                        Text(
+                          '${item.quantity} × ${money(item.unitPrice)}',
+                          style: const TextStyle(color: AppColors.muted),
+                        ),
+                      const SizedBox(width: 10),
                       Text(
                         money(item.lineTotal),
                         style: const TextStyle(fontWeight: FontWeight.w700),

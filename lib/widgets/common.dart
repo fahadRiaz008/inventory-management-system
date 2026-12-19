@@ -5,6 +5,38 @@ import '../core/theme.dart';
 import '../models/models.dart';
 import 'animations.dart';
 
+/// True on phone-sized widths. Mobile gets its own compact density
+/// instead of a shrunk web layout.
+bool isMobile(BuildContext context) => MediaQuery.sizeOf(context).width < 600;
+
+/// Page padding: tight on mobile, roomy on web.
+EdgeInsets pagePadding(BuildContext context) => isMobile(context)
+    ? const EdgeInsets.fromLTRB(16, 16, 16, 28)
+    : const EdgeInsets.all(24);
+
+/// Horizontally scrolling chip row so filters stay on one tidy line
+/// on mobile instead of wrapping into a scattered block.
+class ChipScroller extends StatelessWidget {
+  const ChipScroller({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            children[i],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class PageHeader extends StatelessWidget {
   const PageHeader({
     super.key,
@@ -19,44 +51,57 @@ class PageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FadeSlideIn(
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 16,
-        runSpacing: 12,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.ink,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                style: const TextStyle(color: AppColors.muted, fontSize: 14),
-              ),
-              const SizedBox(height: 10),
-              Container(
-                width: 54,
-                height: 4,
-                decoration: BoxDecoration(
-                  gradient: AppColors.heroGradient,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-            ],
+    final mobile = isMobile(context);
+    final heading = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: mobile ? 23 : 28,
+            fontWeight: FontWeight.w800,
+            color: AppColors.ink,
+            letterSpacing: -0.5,
           ),
-          if (action != null) action!,
-        ],
-      ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          subtitle,
+          style: TextStyle(color: AppColors.muted, fontSize: mobile ? 13 : 14),
+        ),
+        SizedBox(height: mobile ? 8 : 10),
+        Container(
+          width: 54,
+          height: 4,
+          decoration: BoxDecoration(
+            gradient: AppColors.heroGradient,
+            borderRadius: BorderRadius.circular(999),
+          ),
+        ),
+      ],
+    );
+    return FadeSlideIn(
+      child: mobile
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                heading,
+                if (action != null) ...[
+                  const SizedBox(height: 14),
+                  action!,
+                ],
+              ],
+            )
+          : Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 16,
+              runSpacing: 12,
+              children: [
+                heading,
+                if (action != null) action!,
+              ],
+            ),
     );
   }
 }
@@ -83,19 +128,20 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mobile = isMobile(context);
     return HoverLift(
       glowColor: color,
       child: Card(
         child: Padding(
-          padding: const EdgeInsets.all(18),
+          padding: EdgeInsets.all(mobile ? 14 : 18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   Container(
-                    width: 42,
-                    height: 42,
+                    width: mobile ? 36 : 42,
+                    height: mobile ? 36 : 42,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [color, color.withValues(alpha: 0.68)],
@@ -111,10 +157,11 @@ class StatCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Icon(icon, color: Colors.white, size: 22),
+                    child:
+                        Icon(icon, color: Colors.white, size: mobile ? 19 : 22),
                   ),
                   const Spacer(),
-                  if (caption != null)
+                  if (caption != null && !mobile)
                     Flexible(
                       child: Text(
                         caption!,
@@ -132,8 +179,8 @@ class StatCard extends StatelessWidget {
                 AnimatedCount(
                   value: numericValue!,
                   format: valueFormat!,
-                  style: const TextStyle(
-                    fontSize: 25,
+                  style: TextStyle(
+                    fontSize: mobile ? 20 : 25,
                     fontWeight: FontWeight.w800,
                     color: AppColors.ink,
                   ),
@@ -141,8 +188,8 @@ class StatCard extends StatelessWidget {
               else
                 Text(
                   value,
-                  style: const TextStyle(
-                    fontSize: 25,
+                  style: TextStyle(
+                    fontSize: mobile ? 20 : 25,
                     fontWeight: FontWeight.w800,
                     color: AppColors.ink,
                   ),
@@ -150,7 +197,12 @@ class StatCard extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 label,
-                style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: AppColors.muted,
+                  fontSize: mobile ? 12 : 13,
+                ),
               ),
             ],
           ),
@@ -170,10 +222,10 @@ class StatusPill extends StatelessWidget {
     final color = product.isOutOfStock
         ? AppColors.danger
         : product.isLowStock
-        ? AppColors.warning
-        : AppColors.success;
+            ? AppColors.warning
+            : AppColors.success;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(999),
@@ -190,12 +242,16 @@ class StatusPill extends StatelessWidget {
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
           const SizedBox(width: 6),
-          Text(
-            product.statusLabel,
-            style: TextStyle(
-              color: color,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
+          Flexible(
+            child: Text(
+              product.statusLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: color,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -248,7 +304,10 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
+        padding: EdgeInsets.symmetric(
+          horizontal: 24,
+          vertical: isMobile(context) ? 32 : 48,
+        ),
         child: Column(
           children: [
             GentleFloat(
@@ -305,7 +364,7 @@ class SectionCard extends StatelessWidget {
       delay: const Duration(milliseconds: 120),
       child: Card(
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(isMobile(context) ? 16 : 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

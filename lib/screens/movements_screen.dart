@@ -31,7 +31,7 @@ class _MovementsScreenState extends State<MovementsScreen> {
         .fold(0, (sum, m) => sum - m.quantity);
 
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: pagePadding(context),
       children: [
         PageHeader(
           title: 'Stock movements',
@@ -44,11 +44,13 @@ class _MovementsScreenState extends State<MovementsScreen> {
         ),
         const SizedBox(height: 20),
         Wrap(
-          spacing: 16,
-          runSpacing: 16,
+          spacing: isMobile(context) ? 12 : 16,
+          runSpacing: isMobile(context) ? 12 : 16,
           children: [
             SizedBox(
-              width: 260,
+              width: isMobile(context)
+                  ? (MediaQuery.sizeOf(context).width - 44) / 2
+                  : 260,
               child: StatCard(
                 label: 'Units received (all time)',
                 value: '+$totalIn',
@@ -57,7 +59,9 @@ class _MovementsScreenState extends State<MovementsScreen> {
               ),
             ),
             SizedBox(
-              width: 260,
+              width: isMobile(context)
+                  ? (MediaQuery.sizeOf(context).width - 44) / 2
+                  : 260,
               child: StatCard(
                 label: 'Units issued (all time)',
                 value: '-$totalOut',
@@ -66,7 +70,9 @@ class _MovementsScreenState extends State<MovementsScreen> {
               ),
             ),
             SizedBox(
-              width: 260,
+              width: isMobile(context)
+                  ? (MediaQuery.sizeOf(context).width - 44) / 2
+                  : 260,
               child: StatCard(
                 label: 'Movements recorded',
                 value: '${widget.store.movements.length}',
@@ -77,8 +83,7 @@ class _MovementsScreenState extends State<MovementsScreen> {
           ],
         ),
         const SizedBox(height: 20),
-        Wrap(
-          spacing: 10,
+        ChipScroller(
           children: [
             ChoiceChip(
               label: const Text('All movements'),

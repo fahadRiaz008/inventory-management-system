@@ -35,7 +35,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: pagePadding(context),
       children: [
         PageHeader(
           title: 'Purchase Orders',
@@ -49,7 +49,11 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
         const SizedBox(height: 20),
         LayoutBuilder(
           builder: (context, constraints) {
-            final columns = constraints.maxWidth >= 900 ? 3 : 1;
+            final columns = constraints.maxWidth >= 900
+                ? 3
+                : constraints.maxWidth >= 320
+                    ? 2
+                    : 1;
             final width = (constraints.maxWidth - (columns - 1) * 16) / columns;
             final cards = [
               StatCard(
@@ -94,8 +98,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
           },
         ),
         const SizedBox(height: 20),
-        Wrap(
-          spacing: 8,
+        ChipScroller(
           children: [
             ChoiceChip(
               label: const Text('All'),
@@ -284,7 +287,7 @@ class _OrderCard extends StatelessWidget {
       glowColor: _statusColor,
       child: Card(
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(isMobile(context) ? 16 : 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -375,14 +378,17 @@ class _OrderCard extends StatelessWidget {
                         child: Text(
                           store.productById(item.productId)?.name ??
                               'Removed product',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: AppColors.ink),
                         ),
                       ),
-                      Text(
-                        '${item.quantity} × ${money(item.unitCost)}',
-                        style: const TextStyle(color: AppColors.muted),
-                      ),
-                      const SizedBox(width: 14),
+                      if (!isMobile(context))
+                        Text(
+                          '${item.quantity} × ${money(item.unitCost)}',
+                          style: const TextStyle(color: AppColors.muted),
+                        ),
+                      const SizedBox(width: 10),
                       Text(
                         money(item.lineTotal),
                         style: const TextStyle(fontWeight: FontWeight.w700),
@@ -457,7 +463,7 @@ class _StatusChip extends StatelessWidget {
             label,
             style: TextStyle(
               color: color,
-              fontSize: 12.5,
+              fontSize: isMobile(context) ? 11 : 12.5,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -533,32 +539,38 @@ class _AuroraPipeline extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             for (var i = 0; i < stages.length; i++)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (progress * 2 == i && order.isOpen)
-                    PulsingDot(color: color)
-                  else
-                    Icon(
-                      progress * 2 >= i
-                          ? Icons.check_circle_rounded
-                          : Icons.radio_button_unchecked_rounded,
-                      size: 15,
-                      color: progress * 2 >= i ? color : AppColors.muted,
-                    ),
-                  const SizedBox(width: 5),
-                  Text(
-                    stages[i],
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: progress * 2 >= i
-                          ? FontWeight.w700
-                          : FontWeight.normal,
-                      color:
-                          progress * 2 >= i ? AppColors.ink : AppColors.muted,
-                    ),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (progress * 2 == i && order.isOpen)
+                        PulsingDot(color: color)
+                      else
+                        Icon(
+                          progress * 2 >= i
+                              ? Icons.check_circle_rounded
+                              : Icons.radio_button_unchecked_rounded,
+                          size: 15,
+                          color: progress * 2 >= i ? color : AppColors.muted,
+                        ),
+                      const SizedBox(width: 5),
+                      Text(
+                        stages[i],
+                        style: TextStyle(
+                          fontSize: isMobile(context) ? 11 : 12.5,
+                          fontWeight: progress * 2 >= i
+                              ? FontWeight.w700
+                              : FontWeight.normal,
+                          color: progress * 2 >= i
+                              ? AppColors.ink
+                              : AppColors.muted,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
           ],
         ),

@@ -18,12 +18,12 @@ class InventoryStore extends ChangeNotifier {
     List<StockMovement>? movements,
     List<PurchaseOrder>? purchaseOrders,
     List<SalesOrder>? salesOrders,
-  }) : categories = categories ?? List.of(SeedData.categories),
-       suppliers = suppliers ?? List.of(SeedData.suppliers),
-       products = products ?? SeedData.products(),
-       movements = movements ?? SeedData.movements(),
-       purchaseOrders = purchaseOrders ?? SeedData.purchaseOrders(),
-       salesOrders = salesOrders ?? SeedData.salesOrders();
+  })  : categories = categories ?? List.of(SeedData.categories),
+        suppliers = suppliers ?? List.of(SeedData.suppliers),
+        products = products ?? SeedData.products(),
+        movements = movements ?? SeedData.movements(),
+        purchaseOrders = purchaseOrders ?? SeedData.purchaseOrders(),
+        salesOrders = salesOrders ?? SeedData.salesOrders();
 
   final List<Category> categories;
   final List<Supplier> suppliers;
@@ -37,23 +37,23 @@ class InventoryStore extends ChangeNotifier {
 
   // ---- lookups -----------------------------------------------------------
   Category categoryById(String id) => categories.firstWhere(
-    (c) => c.id == id,
-    orElse: () =>
-        const Category(id: '', name: 'Uncategorised', colorValue: 0xFF64748B),
-  );
+        (c) => c.id == id,
+        orElse: () => const Category(
+            id: '', name: 'Uncategorised', colorValue: 0xFF64748B),
+      );
 
   Supplier supplierById(String id) => suppliers.firstWhere(
-    (s) => s.id == id,
-    orElse: () => const Supplier(
-      id: '',
-      name: 'Unknown supplier',
-      contactPerson: '',
-      email: '',
-      phone: '',
-      city: '',
-      leadTimeDays: 0,
-    ),
-  );
+        (s) => s.id == id,
+        orElse: () => const Supplier(
+          id: '',
+          name: 'Unknown supplier',
+          contactPerson: '',
+          email: '',
+          phone: '',
+          city: '',
+          leadTimeDays: 0,
+        ),
+      );
 
   Product? productById(String id) {
     for (final product in products) {
@@ -91,10 +91,10 @@ class InventoryStore extends ChangeNotifier {
       .fold(0, (sum, p) => sum + p.stockValue);
 
   bool skuExists(String sku, {String? exceptProductId}) => products.any(
-    (p) =>
-        p.sku.toLowerCase() == sku.trim().toLowerCase() &&
-        p.id != exceptProductId,
-  );
+        (p) =>
+            p.sku.toLowerCase() == sku.trim().toLowerCase() &&
+            p.id != exceptProductId,
+      );
 
   // ---- products ----------------------------------------------------------
   Product addProduct({
