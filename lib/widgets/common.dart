@@ -86,10 +86,7 @@ class PageHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 heading,
-                if (action != null) ...[
-                  const SizedBox(height: 14),
-                  action!,
-                ],
+                if (action != null) ...[const SizedBox(height: 14), action!],
               ],
             )
           : Wrap(
@@ -97,10 +94,7 @@ class PageHeader extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 16,
               runSpacing: 12,
-              children: [
-                heading,
-                if (action != null) action!,
-              ],
+              children: [heading, if (action != null) action!],
             ),
     );
   }
@@ -158,8 +152,11 @@ class StatCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child:
-                        Icon(icon, color: Colors.white, size: mobile ? 19 : 22),
+                    child: Icon(
+                      icon,
+                      color: Colors.white,
+                      size: mobile ? 19 : 22,
+                    ),
                   ),
                   const Spacer(),
                   if (caption != null && !mobile)

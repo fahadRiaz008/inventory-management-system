@@ -1,8 +1,8 @@
 # Inventory Management System
 
 A detailed **Flutter Web** inventory management system with a polished
-dashboard, full product and supplier management, stock movements, and
-reports — built to run instantly in demo mode and connect to **Supabase**
+dashboard, full product, supplier and customer management, stock
+movements, purchase/sales orders, returns, and reports — built to run instantly in demo mode and connect to **Supabase**
 when keys are provided.
 
 ## Live demo
@@ -35,11 +35,30 @@ https://fahadriaz008.github.io/inventory-management-system/
   courier dot riding the gradient beam; stock is deducted exactly once
   when an order ships, cancellation closes after shipping, and open-order
   value plus delivered revenue are tracked.
+- **Customers** — the buying side of the sales cycle: search and segment
+  filters (retail / wholesale / corporate / online), card grid with
+  contact details, full CRUD with validation (unique email, credit
+  limit; a customer with orders or returns cannot be deleted), and a
+  detail view rolling up total orders, total spent, outstanding
+  open-order value, returns and credit-limit usage. New sales orders
+  pick a customer from this list (walk-in typed names still work), and
+  order cards show the linked customer's city.
+- **Returns** — raise a return against a shipped/delivered sales order
+  with per-line quantities validated against what can still come back
+  (returning more than was sold is rejected), reason categories and a
+  resellable/damaged condition, then ride the animated **Aurora Return
+  Loop** (Requested → Approved → Received → Restocked/Closed): a dashed
+  gradient arc loops back home with a glowing parcel dot travelling it
+  in reverse. Resellable units restock exactly once with a stock-in
+  movement; damaged units close without touching stock; rejection
+  before receipt releases the claimed quantities.
 - **Reports** — inventory valuation (cost vs retail), potential gross
   margin, value-by-category breakdown, top products by stock value, a
   reorder list with suggested order quantities and cost, and CSV export.
-- **Responsive web UI** — sidebar navigation on desktop, bottom navigation
-  on small screens, English UI text throughout.
+- **Responsive web UI** — sidebar navigation on desktop (all nine
+  modules), floating pill bottom navigation on small screens (eight
+  entries; Returns opens from the Customers / Sales Orders headers so
+  the pill stays clean at 360px), English UI text throughout.
 - **Dribbble-inspired redesign** — emerald SaaS palette, floating dark pill bottom navigation with expanding selected label, clean mobile header with low-stock alert badge, soft tinted stat cards, rounded 22px cards and dark selected filter chips.
 - **Mobile-first formatting** — compact phone layout on every screen: 2-column stat cards, full-width actions, one-line scrolling filter chips, tidy bottom navigation (only the selected label shows), no overflow at 360–390px (covered by widget tests).
 - **Aurora Glass motion design** — a signature animated identity: drifting
@@ -72,7 +91,8 @@ movements, so everything works immediately.
    It creates `inv_categories`, `inv_suppliers`, `inv_products` and
    `inv_stock_movements`, `inv_purchase_orders` and
    `inv_purchase_order_items`, `inv_sales_orders` and
-   `inv_sales_order_items`, a trigger that keeps product stock in sync with
+   `inv_sales_order_items`, `inv_customers`, `inv_returns` and
+   `inv_return_items`, a trigger that keeps product stock in sync with
    movements, Row Level Security policies, and seed data.
 3. Run/build with your project URL and **publishable/anon key** (never the
    service-role key):
@@ -105,10 +125,11 @@ lib/
   app.dart                   app shell, sidebar / bottom navigation
   core/                      theme and formatting helpers
   models/                    Category, Supplier, Product, StockMovement,
-                             PurchaseOrder, SalesOrder
+                             PurchaseOrder, SalesOrder, Customer, SalesReturn
   data/                      seed data, store (state + logic), Supabase service
   screens/                   dashboard, products, suppliers, movements,
-                             purchase orders, sales orders, reports
+                             purchase orders, sales orders, customers,
+                             returns, reports
   widgets/                   shared cards, pills, empty states, dialogs helpers
 supabase/schema.sql          tables, trigger, RLS policies, seed data
 docs/github-pages-workflow.yml

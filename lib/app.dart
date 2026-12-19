@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'core/theme.dart';
 import 'data/inventory_store.dart';
 import 'data/supabase_service.dart';
+import 'screens/customers_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/movements_screen.dart';
 import 'screens/products_screen.dart';
 import 'screens/purchase_orders_screen.dart';
 import 'screens/reports_screen.dart';
+import 'screens/returns_screen.dart';
 import 'screens/sales_orders_screen.dart';
 import 'screens/suppliers_screen.dart';
 import 'widgets/animations.dart';
@@ -63,6 +65,16 @@ const _destinations = [
     Icons.point_of_sale_outlined,
     Icons.point_of_sale_rounded,
   ),
+  _Destination(
+    'Customers',
+    Icons.people_outline_rounded,
+    Icons.people_alt_rounded,
+  ),
+  _Destination(
+    'Returns',
+    Icons.assignment_return_outlined,
+    Icons.assignment_return_rounded,
+  ),
   _Destination('Reports', Icons.assessment_outlined, Icons.assessment_rounded),
 ];
 
@@ -91,7 +103,12 @@ class _AppShellState extends State<AppShell> {
           SuppliersScreen(store: widget.store),
           MovementsScreen(store: widget.store),
           PurchaseOrdersScreen(store: widget.store),
-          SalesOrdersScreen(store: widget.store),
+          SalesOrdersScreen(
+            store: widget.store,
+            onOpenReturns: () => _select(7),
+          ),
+          CustomersScreen(store: widget.store, onOpenReturns: () => _select(7)),
+          ReturnsScreen(store: widget.store),
           ReportsScreen(store: widget.store),
         ];
         return LayoutBuilder(
@@ -178,8 +195,16 @@ const _shortLabels = [
   'Stock',
   'Purchase',
   'Sales',
+  'Clients',
+  'Returns',
   'Reports',
 ];
+
+/// Destinations shown in the floating mobile pill. Nine entries would
+/// crowd a 360px pill, so Returns (index 7) is reached from the
+/// Customers and Sales Orders headers on mobile; the web sidebar
+/// lists all nine. Customers joins the pill as 'Clients'.
+const _mobileIndices = [0, 1, 2, 3, 4, 5, 6, 8];
 
 class _MobileHeader extends StatelessWidget {
   const _MobileHeader({required this.lowStockCount, required this.onAlerts});
@@ -320,7 +345,7 @@ class _FloatingNav extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                for (var i = 0; i < _destinations.length; i++)
+                for (final i in _mobileIndices)
                   Semantics(
                     label: 'nav-${_shortLabels[i]}',
                     button: true,
@@ -332,7 +357,7 @@ class _FloatingNav extends StatelessWidget {
                         duration: const Duration(milliseconds: 320),
                         curve: Curves.easeOutCubic,
                         padding: EdgeInsets.symmetric(
-                          horizontal: i == index ? 14 : 9,
+                          horizontal: i == index ? 12 : 8,
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
@@ -513,100 +538,112 @@ class _Sidebar extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              for (var i = 0; i < _destinations.length; i++)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 3,
-                  ),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeOutCubic,
-                    transform: Matrix4.translationValues(
-                      i == index ? 5 : 0,
-                      0,
-                      0,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: i == index ? AppColors.heroGradient : null,
-                      color: i == index ? null : Colors.transparent,
-                      borderRadius: BorderRadius.circular(13),
-                      boxShadow: i == index
-                          ? [
-                              BoxShadow(
-                                color: AppColors.primary.withValues(
-                                  alpha: 0.45,
-                                ),
-                                blurRadius: 16,
-                                offset: const Offset(0, 7),
-                              ),
-                            ]
-                          : const [],
-                    ),
-                    child: Material(
-                      color: Colors.transparent,
-                      borderRadius: BorderRadius.circular(13),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(13),
-                        onTap: () => onSelect(i),
-                        child: Padding(
+              // Nine modules no longer fit every window height, so the
+              // menu scrolls while the header and footer stay pinned.
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < _destinations.length; i++)
+                        Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
-                            vertical: 13,
+                            vertical: 3,
                           ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                i == index
-                                    ? _destinations[i].selectedIcon
-                                    : _destinations[i].icon,
-                                color: i == index
-                                    ? Colors.white
-                                    : const Color(0xFFC4D8D0),
-                                size: 21,
-                              ),
-                              const SizedBox(width: 13),
-                              Expanded(
-                                child: Text(
-                                  _destinations[i].label,
-                                  style: TextStyle(
-                                    color: i == index
-                                        ? Colors.white
-                                        : const Color(0xFFC4D8D0),
-                                    fontWeight: i == index
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                    fontSize: 14.5,
-                                  ),
-                                ),
-                              ),
-                              if (i == 1 && lowStockCount > 0)
-                                Container(
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeOutCubic,
+                            transform: Matrix4.translationValues(
+                              i == index ? 5 : 0,
+                              0,
+                              0,
+                            ),
+                            decoration: BoxDecoration(
+                              gradient:
+                                  i == index ? AppColors.heroGradient : null,
+                              color: i == index ? null : Colors.transparent,
+                              borderRadius: BorderRadius.circular(13),
+                              boxShadow: i == index
+                                  ? [
+                                      BoxShadow(
+                                        color: AppColors.primary.withValues(
+                                          alpha: 0.45,
+                                        ),
+                                        blurRadius: 16,
+                                        offset: const Offset(0, 7),
+                                      ),
+                                    ]
+                                  : const [],
+                            ),
+                            child: Material(
+                              color: Colors.transparent,
+                              borderRadius: BorderRadius.circular(13),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(13),
+                                onTap: () => onSelect(i),
+                                child: Padding(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 2,
+                                    horizontal: 14,
+                                    vertical: 13,
                                   ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.warning,
-                                    borderRadius: BorderRadius.circular(999),
-                                  ),
-                                  child: Text(
-                                    '$lowStockCount',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
-                                    ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        i == index
+                                            ? _destinations[i].selectedIcon
+                                            : _destinations[i].icon,
+                                        color: i == index
+                                            ? Colors.white
+                                            : const Color(0xFFC4D8D0),
+                                        size: 21,
+                                      ),
+                                      const SizedBox(width: 13),
+                                      Expanded(
+                                        child: Text(
+                                          _destinations[i].label,
+                                          style: TextStyle(
+                                            color: i == index
+                                                ? Colors.white
+                                                : const Color(0xFFC4D8D0),
+                                            fontWeight: i == index
+                                                ? FontWeight.w700
+                                                : FontWeight.w500,
+                                            fontSize: 14.5,
+                                          ),
+                                        ),
+                                      ),
+                                      if (i == 1 && lowStockCount > 0)
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.warning,
+                                            borderRadius:
+                                                BorderRadius.circular(999),
+                                          ),
+                                          child: Text(
+                                            '$lowStockCount',
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                 ),
-                            ],
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
+                    ],
                   ),
                 ),
-              const Spacer(),
+              ),
               Container(
                 margin: const EdgeInsets.all(18),
                 padding: const EdgeInsets.all(16),

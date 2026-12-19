@@ -31,7 +31,7 @@ class DashboardScreen extends StatelessWidget {
         LayoutBuilder(
           builder: (context, constraints) {
             final columns = constraints.maxWidth >= 1100
-                ? 4
+                ? 3
                 : constraints.maxWidth >= 320
                     ? 2
                     : 1;
@@ -64,6 +64,24 @@ class DashboardScreen extends StatelessWidget {
                 color: const Color(0xFF7C3AED),
                 caption: 'Retail ${compactMoney(store.retailValue)}',
                 numericValue: store.stockValue,
+                valueFormat: compactMoney,
+              ),
+              StatCard(
+                label: 'Customers',
+                value: '${store.customers.length}',
+                icon: Icons.people_alt_rounded,
+                color: AppColors.accent,
+                caption: '${compactMoney(store.totalOutstanding)} outstanding',
+                numericValue: store.customers.length.toDouble(),
+                valueFormat: (v) => '${v.round()}',
+              ),
+              StatCard(
+                label: 'Returns value',
+                value: compactMoney(store.returnsValue),
+                icon: Icons.assignment_return_rounded,
+                color: AppColors.warning,
+                caption: '${store.openReturns.length} open returns',
+                numericValue: store.returnsValue,
                 valueFormat: compactMoney,
               ),
               StatCard(
@@ -262,7 +280,7 @@ class _HeroBanner extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                            onPressed: () => onNavigate(6),
+                            onPressed: () => onNavigate(8),
                             icon: const Icon(Icons.assessment_outlined),
                             label: const Text('Open reports'),
                           ),

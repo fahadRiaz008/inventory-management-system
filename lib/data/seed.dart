@@ -468,6 +468,7 @@ class SeedData {
         id: 'so-2086',
         number: 'SO-2086',
         customerName: 'City Mart Retail',
+        customerId: 'cus-city-mart',
         items: const [
           SalesOrderItem(productId: 'prd-001', quantity: 20, unitPrice: 2199),
           SalesOrderItem(productId: 'prd-003', quantity: 6, unitPrice: 4799),
@@ -480,6 +481,7 @@ class SeedData {
         id: 'so-2084',
         number: 'SO-2084',
         customerName: 'Bright Office Solutions',
+        customerId: 'cus-bright-office',
         items: const [
           SalesOrderItem(productId: 'prd-008', quantity: 40, unitPrice: 1450),
           SalesOrderItem(productId: 'prd-009', quantity: 30, unitPrice: 650),
@@ -492,6 +494,7 @@ class SeedData {
         id: 'so-2081',
         number: 'SO-2081',
         customerName: 'Home Essentials Store',
+        customerId: 'cus-home-essentials',
         items: const [
           SalesOrderItem(productId: 'prd-011', quantity: 10, unitPrice: 3499),
           SalesOrderItem(productId: 'prd-012', quantity: 8, unitPrice: 2699),
@@ -506,6 +509,7 @@ class SeedData {
         id: 'so-2078',
         number: 'SO-2078',
         customerName: 'Al-Noor General Store',
+        customerId: 'cus-al-noor',
         items: const [
           SalesOrderItem(productId: 'prd-005', quantity: 25, unitPrice: 2650),
           SalesOrderItem(productId: 'prd-006', quantity: 20, unitPrice: 1999),
@@ -516,6 +520,109 @@ class SeedData {
         shippedAt: now.subtract(const Duration(days: 4)),
         deliveredAt: now.subtract(const Duration(days: 2)),
         stockDeducted: true,
+      ),
+    ];
+  }
+
+  static final customers = <Customer>[
+    const Customer(
+      id: 'cus-city-mart',
+      name: 'City Mart Retail',
+      contactPerson: 'Imran Sheikh',
+      email: 'orders@citymart.example',
+      phone: '0301-2345678',
+      city: 'Lahore',
+      segment: CustomerSegment.retail,
+      creditLimit: 500000,
+    ),
+    const Customer(
+      id: 'cus-bright-office',
+      name: 'Bright Office Solutions',
+      contactPerson: 'Ayesha Malik',
+      email: 'procurement@brightoffice.example',
+      phone: '0322-8765432',
+      city: 'Islamabad',
+      segment: CustomerSegment.corporate,
+      creditLimit: 300000,
+    ),
+    const Customer(
+      id: 'cus-home-essentials',
+      name: 'Home Essentials Store',
+      contactPerson: 'Bilal Ahmed',
+      email: 'sales@homeessentials.example',
+      phone: '0334-1122334',
+      city: 'Faisalabad',
+      segment: CustomerSegment.retail,
+      creditLimit: 250000,
+    ),
+    const Customer(
+      id: 'cus-al-noor',
+      name: 'Al-Noor General Store',
+      contactPerson: 'Muhammad Ramzan',
+      email: 'alnoor.store@example.com',
+      phone: '0346-5566778',
+      city: 'Gujrat',
+      segment: CustomerSegment.wholesale,
+      creditLimit: 400000,
+    ),
+    const Customer(
+      id: 'cus-stylehub',
+      name: 'StyleHub Online',
+      contactPerson: 'Mahnoor Fatima',
+      email: 'hello@stylehub.example',
+      phone: '0315-9988776',
+      city: 'Karachi',
+      segment: CustomerSegment.online,
+      creditLimit: 150000,
+    ),
+    const Customer(
+      id: 'cus-green-valley',
+      name: 'Green Valley Grocers',
+      contactPerson: 'Shahid Mehmood',
+      email: 'orders@greenvalley.example',
+      phone: '0300-4455667',
+      city: 'Rawalpindi',
+      segment: CustomerSegment.wholesale,
+      creditLimit: 350000,
+    ),
+  ];
+
+  static List<SalesReturn> returns() {
+    final now = DateTime.now();
+    // Seeded returns are still open, so no seed stock has been restocked
+    // yet — advancing RT-3012 to Restocked is what puts its units back.
+    return [
+      SalesReturn(
+        id: 'rt-3012',
+        number: 'RT-3012',
+        salesOrderId: 'so-2078',
+        salesOrderNumber: 'SO-2078',
+        customerName: 'Al-Noor General Store',
+        customerId: 'cus-al-noor',
+        items: const [
+          ReturnItem(productId: 'prd-006', quantity: 2, unitPrice: 1999),
+        ],
+        reason: ReturnReason.qualityIssue,
+        condition: ReturnCondition.resellable,
+        status: ReturnStatus.received,
+        createdAt: now.subtract(const Duration(days: 1)),
+        note: 'Seal looked loose on two bottles; checked and intact.',
+      ),
+      SalesReturn(
+        id: 'rt-3011',
+        number: 'RT-3011',
+        salesOrderId: 'so-2081',
+        salesOrderNumber: 'SO-2081',
+        customerName: 'Home Essentials Store',
+        customerId: 'cus-home-essentials',
+        items: const [
+          ReturnItem(productId: 'prd-011', quantity: 1, unitPrice: 3499),
+        ],
+        reason: ReturnReason.damagedItem,
+        condition: ReturnCondition.damaged,
+        status: ReturnStatus.approved,
+        createdAt: now.subtract(const Duration(days: 2)),
+        note: 'Pan coating scratched in transit.',
       ),
     ];
   }

@@ -77,10 +77,9 @@ void main() {
     await tester.tap(find.text('New sales order'));
     await tester.pump(const Duration(milliseconds: 600));
 
-    await tester.enterText(
-      find.byKey(const ValueKey('so-customer')),
-      'Oversell Tester',
-    );
+    // Customer picker defaults to the first linked customer.
+    expect(find.byKey(const ValueKey('so-customer-picker')), findsOneWidget);
+    expect(find.textContaining('City Mart Retail'), findsWidgets);
     // Default line is the Wireless Mouse with 84 in stock.
     await tester.enterText(find.byKey(const ValueKey('so-qty-0')), '500');
     await tester.pump();
@@ -102,7 +101,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(store.salesOrders.length, ordersBefore + 1);
-    expect(store.salesOrders.first.customerName, 'Oversell Tester');
+    expect(store.salesOrders.first.customerName, 'City Mart Retail');
+    expect(store.salesOrders.first.customerId, 'cus-city-mart');
     expect(store.salesOrders.first.status, SalesOrderStatus.confirmed);
     expect(tester.takeException(), isNull);
   });

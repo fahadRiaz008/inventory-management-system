@@ -19,9 +19,13 @@ import '../widgets/common.dart';
 /// and the current stage node breathes with a pulsing ring. Stock leaves
 /// the shelf exactly once, the moment an order ships.
 class SalesOrdersScreen extends StatefulWidget {
-  const SalesOrdersScreen({super.key, required this.store});
+  const SalesOrdersScreen({super.key, required this.store, this.onOpenReturns});
 
   final InventoryStore store;
+
+  /// Opens the Returns module (mobile pill has no room for it; the web
+  /// sidebar lists Returns directly).
+  final VoidCallback? onOpenReturns;
 
   @override
   State<SalesOrdersScreen> createState() => _SalesOrdersScreenState();
@@ -44,10 +48,22 @@ class _SalesOrdersScreenState extends State<SalesOrdersScreen> {
         PageHeader(
           title: 'Sales Orders',
           subtitle: 'Sell to customers, dispatch stage by stage',
-          action: FilledButton.icon(
-            onPressed: () => _showCreateDialog(context),
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('New sales order'),
+          action: Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              if (widget.onOpenReturns != null)
+                OutlinedButton.icon(
+                  onPressed: widget.onOpenReturns,
+                  icon: const Icon(Icons.assignment_return_outlined),
+                  label: const Text('Returns'),
+                ),
+              FilledButton.icon(
+                onPressed: () => _showCreateDialog(context),
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('New sales order'),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 20),
@@ -141,6 +157,10 @@ class _SalesOrdersScreenState extends State<SalesOrdersScreen> {
     final store = widget.store;
     if (store.products.isEmpty) return;
     final customer = TextEditingController();
+    // Linked customer by default; '__walk-in__' switches to a typed name
+    // so one-off buyers still work without a customer record.
+    String selectedCustomerId =
+        store.customers.isEmpty ? '__walk-in__' : store.customers.first.id;
     final formKey = GlobalKey<FormState>();
     final firstProduct = store.products.firstWhere(
       (p) => p.stock > 0,
@@ -174,18 +194,50 @@ class _SalesOrdersScreenState extends State<SalesOrdersScreen> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      TextFormField(
-                        key: const ValueKey('so-customer'),
-                        controller: customer,
+                      DropdownButtonFormField<String>(
+                        key: const ValueKey('so-customer-picker'),
+                        initialValue: selectedCustomerId,
+                        isExpanded: true,
                         decoration: const InputDecoration(
-                          labelText: 'Customer name',
-                          hintText: 'e.g. City Mart Retail',
+                          labelText: 'Customer',
                         ),
-                        validator: (value) =>
-                            (value == null || value.trim().isEmpty)
-                                ? 'Enter the customer name'
-                                : null,
+                        items: [
+                          for (final c in store.customers)
+                            DropdownMenuItem(
+                              value: c.id,
+                              child: Text(
+                                '${c.name} · ${c.city}',
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          const DropdownMenuItem(
+                            value: '__walk-in__',
+                            child: Text('Walk-in customer (type a name)'),
+                          ),
+                        ],
+                        onChanged: (value) {
+                          if (value == null) return;
+                          setLocal(() {
+                            selectedCustomerId = value;
+                            errorText = null;
+                          });
+                        },
                       ),
+                      if (selectedCustomerId == '__walk-in__') ...[
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          key: const ValueKey('so-customer'),
+                          controller: customer,
+                          decoration: const InputDecoration(
+                            labelText: 'Customer name',
+                            hintText: 'e.g. City Mart Retail',
+                          ),
+                          validator: (value) =>
+                              (value == null || value.trim().isEmpty)
+                                  ? 'Enter the customer name'
+                                  : null,
+                        ),
+                      ],
                       const SizedBox(height: 16),
                       for (var i = 0; i < lines.length; i++) ...[
                         _lineEditor(
@@ -293,6 +345,9 @@ class _SalesOrdersScreenState extends State<SalesOrdersScreen> {
                   if (!(formKey.currentState?.validate() ?? false)) return;
                   final result = store.createSalesOrder(
                     customerName: customer.text,
+                    customerId: selectedCustomerId == '__walk-in__'
+                        ? null
+                        : selectedCustomerId,
                     items: [
                       for (final line in lines)
                         SalesOrderItem(
@@ -479,7 +534,11 @@ class _OrderCard extends StatelessWidget {
       };
 
   String get _subtitle {
-    final placed = 'Placed ${dateLabel(order.createdAt)}';
+    final city = order.customerId == null
+        ? null
+        : store.customerById(order.customerId!)?.city;
+    final placed =
+        'Placed ${dateLabel(order.createdAt)}${city == null ? '' : ' · $city'}';
     return switch (order.status) {
       SalesOrderStatus.delivered when order.deliveredAt != null =>
         '$placed · delivered ${dateLabel(order.deliveredAt!)}',
@@ -670,11 +729,13 @@ class _OrderCard extends StatelessWidget {
                             color: AppColors.muted,
                           ),
                           SizedBox(width: 5),
-                          Text(
-                            'Stock deducted — cancellation closed',
-                            style: TextStyle(
-                              color: AppColors.muted,
-                              fontSize: 12.5,
+                          Flexible(
+                            child: Text(
+                              'Stock deducted — cancellation closed',
+                              style: TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 12.5,
+                              ),
                             ),
                           ),
                         ],

@@ -57,6 +57,22 @@ class SupabaseInventoryService {
     return List<Map<String, dynamic>>.from(rows);
   }
 
+  Future<List<Map<String, dynamic>>> fetchCustomers() async {
+    final rows = await _db.from('inv_customers').select().order('name');
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  Future<List<Map<String, dynamic>>> fetchReturns() async {
+    final rows = await _db
+        .from('inv_returns')
+        .select('*, inv_return_items(*), inv_customers(name)')
+        .order('created_at', ascending: false);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  Future<void> upsertCustomer(Map<String, dynamic> customer) =>
+      _db.from('inv_customers').upsert(customer);
+
   Future<void> upsertProduct(Map<String, dynamic> product) =>
       _db.from('inv_products').upsert(product);
 

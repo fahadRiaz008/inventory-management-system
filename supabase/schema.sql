@@ -234,3 +234,114 @@ create policy inv_so_items_read on public.inv_sales_order_items
 drop policy if exists inv_so_items_write on public.inv_sales_order_items;
 create policy inv_so_items_write on public.inv_sales_order_items
   for all to authenticated using (true) with check (true);
+
+-- Customers ------------------------------------------------------------------
+-- The buying side of the sales cycle. Sales orders link here through
+-- customer_id (added below); customer_name stays on the order as a
+-- snapshot so walk-in orders still display without a customer record.
+create table if not exists public.inv_customers (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  contact_person text not null default '',
+  email text not null default '',
+  phone text not null default '',
+  city text not null default '',
+  segment text not null default 'retail'
+    check (segment in ('retail', 'wholesale', 'corporate', 'online')),
+  credit_limit numeric(14, 2) not null default 0 check (credit_limit >= 0),
+  created_at timestamptz not null default now()
+);
+
+create unique index if not exists inv_customers_email_idx
+  on public.inv_customers (lower(email)) where email <> '';
+
+alter table public.inv_sales_orders
+  add column if not exists customer_id uuid
+    references public.inv_customers (id) on delete set null;
+
+create index if not exists inv_sales_orders_customer_idx
+  on public.inv_sales_orders (customer_id);
+
+alter table public.inv_customers enable row level security;
+
+drop policy if exists inv_customers_read on public.inv_customers;
+create policy inv_customers_read on public.inv_customers
+  for select using (true);
+drop policy if exists inv_customers_write on public.inv_customers;
+create policy inv_customers_write on public.inv_customers
+  for all to authenticated using (true) with check (true);
+
+insert into public.inv_customers (name, contact_person, email, phone, city, segment, credit_limit)
+select * from (values
+  ('City Mart Retail', 'Imran Sheikh', 'orders@citymart.example', '0301-2345678', 'Lahore', 'retail', 500000),
+  ('Bright Office Solutions', 'Ayesha Malik', 'procurement@brightoffice.example', '0322-8765432', 'Islamabad', 'corporate', 300000),
+  ('Home Essentials Store', 'Bilal Ahmed', 'sales@homeessentials.example', '0334-1122334', 'Faisalabad', 'retail', 250000),
+  ('Al-Noor General Store', 'Muhammad Ramzan', 'alnoor.store@example.com', '0346-5566778', 'Gujrat', 'wholesale', 400000),
+  ('StyleHub Online', 'Mahnoor Fatima', 'hello@stylehub.example', '0315-9988776', 'Karachi', 'online', 150000),
+  ('Green Valley Grocers', 'Shahid Mehmood', 'orders@greenvalley.example', '0300-4455667', 'Rawalpindi', 'wholesale', 350000)
+) as seed (name, contact_person, email, phone, city, segment, credit_limit)
+where not exists (select 1 from public.inv_customers);
+
+-- Returns --------------------------------------------------------------------
+-- A return is raised against a shipped/delivered sales order and flows
+-- requested -> approved -> received -> restocked (resellable) or closed
+-- (damaged). Resellable units restock exactly once: the app inserts
+-- stock-in movements (reason "Return RT-xxxx restocked (SO-xxxx)") and
+-- sets restocked, which guards against any second restock. Damaged
+-- returns never touch stock. Quantities are validated in the app
+-- against what was sold minus earlier non-rejected returns, so a
+-- customer can never return more than they bought.
+create table if not exists public.inv_returns (
+  id uuid primary key default gen_random_uuid(),
+  number text unique not null,
+  sales_order_id uuid not null
+    references public.inv_sales_orders (id) on delete cascade,
+  customer_id uuid references public.inv_customers (id) on delete set null,
+  customer_name text not null default '',
+  reason text not null default 'other'
+    check (reason in ('damaged_item', 'wrong_item', 'quality_issue',
+                      'changed_mind', 'expired', 'other')),
+  condition text not null default 'resellable'
+    check (condition in ('resellable', 'damaged')),
+  status text not null default 'requested'
+    check (status in ('requested', 'approved', 'received',
+                      'restocked', 'closed', 'rejected')),
+  note text not null default '',
+  restocked boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.inv_return_items (
+  id uuid primary key default gen_random_uuid(),
+  return_id uuid not null
+    references public.inv_returns (id) on delete cascade,
+  product_id uuid not null references public.inv_products (id),
+  quantity integer not null check (quantity > 0),
+  unit_price numeric(12, 2) not null check (unit_price >= 0)
+);
+
+create index if not exists inv_return_items_return_idx
+  on public.inv_return_items (return_id);
+create index if not exists inv_returns_order_idx
+  on public.inv_returns (sales_order_id);
+create index if not exists inv_returns_customer_idx
+  on public.inv_returns (customer_id);
+create index if not exists inv_returns_status_idx
+  on public.inv_returns (status, created_at desc);
+
+alter table public.inv_returns enable row level security;
+alter table public.inv_return_items enable row level security;
+
+drop policy if exists inv_returns_read on public.inv_returns;
+create policy inv_returns_read on public.inv_returns
+  for select using (true);
+drop policy if exists inv_returns_write on public.inv_returns;
+create policy inv_returns_write on public.inv_returns
+  for all to authenticated using (true) with check (true);
+
+drop policy if exists inv_return_items_read on public.inv_return_items;
+create policy inv_return_items_read on public.inv_return_items
+  for select using (true);
+drop policy if exists inv_return_items_write on public.inv_return_items;
+create policy inv_return_items_write on public.inv_return_items
+  for all to authenticated using (true) with check (true);
