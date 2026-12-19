@@ -91,28 +91,28 @@ create policy inv_categories_read on public.inv_categories
   for select using (true);
 drop policy if exists inv_categories_write on public.inv_categories;
 create policy inv_categories_write on public.inv_categories
-  for all to authenticated using (true) with check (true);
+  for all using (true) with check (true);
 
 drop policy if exists inv_suppliers_read on public.inv_suppliers;
 create policy inv_suppliers_read on public.inv_suppliers
   for select using (true);
 drop policy if exists inv_suppliers_write on public.inv_suppliers;
 create policy inv_suppliers_write on public.inv_suppliers
-  for all to authenticated using (true) with check (true);
+  for all using (true) with check (true);
 
 drop policy if exists inv_products_read on public.inv_products;
 create policy inv_products_read on public.inv_products
   for select using (true);
 drop policy if exists inv_products_write on public.inv_products;
 create policy inv_products_write on public.inv_products
-  for all to authenticated using (true) with check (true);
+  for all using (true) with check (true);
 
 drop policy if exists inv_movements_read on public.inv_stock_movements;
 create policy inv_movements_read on public.inv_stock_movements
   for select using (true);
 drop policy if exists inv_movements_write on public.inv_stock_movements;
 create policy inv_movements_write on public.inv_stock_movements
-  for all to authenticated using (true) with check (true);
+  for all using (true) with check (true);
 
 -- Seed data ----------------------------------------------------------------
 insert into public.inv_categories (name, color) values
@@ -176,14 +176,14 @@ create policy inv_purchase_orders_read on public.inv_purchase_orders
   for select using (true);
 drop policy if exists inv_purchase_orders_write on public.inv_purchase_orders;
 create policy inv_purchase_orders_write on public.inv_purchase_orders
-  for all to authenticated using (true) with check (true);
+  for all using (true) with check (true);
 
 drop policy if exists inv_po_items_read on public.inv_purchase_order_items;
 create policy inv_po_items_read on public.inv_purchase_order_items
   for select using (true);
 drop policy if exists inv_po_items_write on public.inv_purchase_order_items;
 create policy inv_po_items_write on public.inv_purchase_order_items
-  for all to authenticated using (true) with check (true);
+  for all using (true) with check (true);
 
 -- Sales orders ---------------------------------------------------------------
 -- Selling counterpart to purchase orders. Stock leaves the shelf exactly
@@ -226,14 +226,14 @@ create policy inv_sales_orders_read on public.inv_sales_orders
   for select using (true);
 drop policy if exists inv_sales_orders_write on public.inv_sales_orders;
 create policy inv_sales_orders_write on public.inv_sales_orders
-  for all to authenticated using (true) with check (true);
+  for all using (true) with check (true);
 
 drop policy if exists inv_so_items_read on public.inv_sales_order_items;
 create policy inv_so_items_read on public.inv_sales_order_items
   for select using (true);
 drop policy if exists inv_so_items_write on public.inv_sales_order_items;
 create policy inv_so_items_write on public.inv_sales_order_items
-  for all to authenticated using (true) with check (true);
+  for all using (true) with check (true);
 
 -- Customers ------------------------------------------------------------------
 -- The buying side of the sales cycle. Sales orders link here through
@@ -269,7 +269,7 @@ create policy inv_customers_read on public.inv_customers
   for select using (true);
 drop policy if exists inv_customers_write on public.inv_customers;
 create policy inv_customers_write on public.inv_customers
-  for all to authenticated using (true) with check (true);
+  for all using (true) with check (true);
 
 insert into public.inv_customers (name, contact_person, email, phone, city, segment, credit_limit)
 select * from (values
@@ -337,11 +337,11 @@ create policy inv_returns_read on public.inv_returns
   for select using (true);
 drop policy if exists inv_returns_write on public.inv_returns;
 create policy inv_returns_write on public.inv_returns
-  for all to authenticated using (true) with check (true);
+  for all using (true) with check (true);
 
 drop policy if exists inv_return_items_read on public.inv_return_items;
 create policy inv_return_items_read on public.inv_return_items
   for select using (true);
 drop policy if exists inv_return_items_write on public.inv_return_items;
 create policy inv_return_items_write on public.inv_return_items
-  for all to authenticated using (true) with check (true);
+  for all using (true) with check (true);

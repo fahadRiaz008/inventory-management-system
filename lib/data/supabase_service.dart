@@ -15,8 +15,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// Supabase project with the other management systems. Schema, RLS policies
 /// and seed data live in `supabase/schema.sql`.
 class SupabaseConfig {
-  static const url = String.fromEnvironment('SUPABASE_URL');
-  static const anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+  // Live project: inventory-management-system (bqeedwndrddpaqczriui).
+  // Publishable key only — safe in client apps, RLS guards the data.
+  static const url = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: 'https://bqeedwndrddpaqczriui.supabase.co',
+  );
+  static const anonKey = String.fromEnvironment(
+    'SUPABASE_ANON_KEY',
+    defaultValue: 'sb_publishable_FxgXBuwXno8GNZz_-CP-4A_l_t_kjvX',
+  );
 
   static bool get isConfigured => url.isNotEmpty && anonKey.isNotEmpty;
 }
