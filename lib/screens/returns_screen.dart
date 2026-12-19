@@ -291,7 +291,7 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
                       const SizedBox(height: 16),
                       Text(
                         'Return value ${money(refundTotal)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                           color: AppColors.ink,
@@ -397,7 +397,7 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(top: 14),
           child: Icon(
             Icons.inventory_2_outlined,
@@ -420,7 +420,7 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
               Text(
                 'Sold ${item.quantity} · $returnable can still come back · '
                 '${money(item.unitPrice)} each',
-                style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                style: TextStyle(color: AppColors.muted, fontSize: 12),
               ),
             ],
           ),
@@ -531,7 +531,7 @@ class _ReturnCard extends StatelessWidget {
                     children: [
                       Text(
                         '${r.number} · ${r.customerName}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                           color: AppColors.ink,
@@ -540,10 +540,7 @@ class _ReturnCard extends StatelessWidget {
                       Text(
                         'Against ${r.salesOrderNumber} · '
                         '${dateLabel(r.createdAt)}',
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 13,
-                        ),
+                        style: TextStyle(color: AppColors.muted, fontSize: 13),
                       ),
                     ],
                   ),
@@ -558,7 +555,7 @@ class _ReturnCard extends StatelessWidget {
                   ),
                   Text(
                     money(r.total),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
                       color: AppColors.ink,
@@ -572,7 +569,7 @@ class _ReturnCard extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.inventory_2_outlined,
                         size: 17,
                         color: AppColors.muted,
@@ -584,13 +581,13 @@ class _ReturnCard extends StatelessWidget {
                               'Removed product',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: AppColors.ink),
+                          style: TextStyle(color: AppColors.ink),
                         ),
                       ),
                       if (!isMobile(context))
                         Text(
                           '${item.quantity} × ${money(item.unitPrice)}',
-                          style: const TextStyle(color: AppColors.muted),
+                          style: TextStyle(color: AppColors.muted),
                         ),
                       const SizedBox(width: 10),
                       Text(
@@ -605,7 +602,7 @@ class _ReturnCard extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.sticky_note_2_outlined,
                       size: 16,
                       color: AppColors.muted,
@@ -614,10 +611,7 @@ class _ReturnCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         r.note,
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 13,
-                        ),
+                        style: TextStyle(color: AppColors.muted, fontSize: 13),
                       ),
                     ),
                   ],
@@ -664,7 +658,7 @@ class _ReturnCard extends StatelessWidget {
                         label: const Text('Reject'),
                       )
                     else
-                      const Row(
+                      Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
@@ -751,7 +745,7 @@ class _AuroraReturnLoopState extends State<_AuroraReturnLoop>
   Widget build(BuildContext context) {
     final r = widget.salesReturn;
     if (r.status == ReturnStatus.rejected) {
-      return const Row(
+      return Row(
         children: [
           Icon(Icons.block_rounded, size: 16, color: AppColors.muted),
           SizedBox(width: 7),

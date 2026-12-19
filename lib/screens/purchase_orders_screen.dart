@@ -328,7 +328,7 @@ class _OrderCard extends StatelessWidget {
                     children: [
                       Text(
                         '${order.number} · ${supplier.name}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                           color: AppColors.ink,
@@ -354,7 +354,7 @@ class _OrderCard extends StatelessWidget {
                   _StatusChip(label: order.status.label, color: _statusColor),
                   Text(
                     money(order.total),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
                       color: AppColors.ink,
@@ -368,7 +368,7 @@ class _OrderCard extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.inventory_2_outlined,
                         size: 17,
                         color: AppColors.muted,
@@ -380,13 +380,13 @@ class _OrderCard extends StatelessWidget {
                               'Removed product',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: AppColors.ink),
+                          style: TextStyle(color: AppColors.ink),
                         ),
                       ),
                       if (!isMobile(context))
                         Text(
                           '${item.quantity} × ${money(item.unitCost)}',
-                          style: const TextStyle(color: AppColors.muted),
+                          style: TextStyle(color: AppColors.muted),
                         ),
                       const SizedBox(width: 10),
                       Text(
@@ -484,7 +484,7 @@ class _AuroraPipeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (order.status == PurchaseOrderStatus.cancelled) {
-      return const Row(
+      return Row(
         children: [
           Icon(Icons.block_rounded, size: 16, color: AppColors.muted),
           SizedBox(width: 7),

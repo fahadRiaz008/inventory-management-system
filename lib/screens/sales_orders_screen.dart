@@ -292,7 +292,7 @@ class _SalesOrdersScreenState extends State<SalesOrdersScreen> {
                           ),
                           Text(
                             'Order total ${money(total)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
                               color: AppColors.ink,
@@ -614,7 +614,7 @@ class _OrderCard extends StatelessWidget {
                     children: [
                       Text(
                         '${order.number} · ${order.customerName}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                           color: AppColors.ink,
@@ -638,7 +638,7 @@ class _OrderCard extends StatelessWidget {
                   _StatusChip(label: order.status.label, color: _statusColor),
                   Text(
                     money(order.total),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
                       color: AppColors.ink,
@@ -652,7 +652,7 @@ class _OrderCard extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.inventory_2_outlined,
                         size: 17,
                         color: AppColors.muted,
@@ -664,13 +664,13 @@ class _OrderCard extends StatelessWidget {
                               'Removed product',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: AppColors.ink),
+                          style: TextStyle(color: AppColors.ink),
                         ),
                       ),
                       if (!isMobile(context))
                         Text(
                           '${item.quantity} × ${money(item.unitPrice)}',
-                          style: const TextStyle(color: AppColors.muted),
+                          style: TextStyle(color: AppColors.muted),
                         ),
                       const SizedBox(width: 10),
                       Text(
@@ -720,7 +720,7 @@ class _OrderCard extends StatelessWidget {
                         label: const Text('Cancel order'),
                       )
                     else
-                      const Row(
+                      Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
@@ -822,7 +822,7 @@ class _AuroraDispatchState extends State<_AuroraDispatch>
   Widget build(BuildContext context) {
     final order = widget.order;
     if (order.status == SalesOrderStatus.cancelled) {
-      return const Row(
+      return Row(
         children: [
           Icon(Icons.block_rounded, size: 16, color: AppColors.muted),
           SizedBox(width: 7),

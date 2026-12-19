@@ -95,7 +95,7 @@ class ReportsScreen extends StatelessWidget {
                   for (final category in store.categories) ...[
                     _CategoryReportRow(store: store, categoryId: category.id),
                     if (category != store.categories.last)
-                      const Divider(height: 22, color: AppColors.border),
+                      Divider(height: 22, color: AppColors.border),
                   ],
                 ],
               ),
@@ -137,7 +137,7 @@ class ReportsScreen extends StatelessWidget {
                                 ),
                                 Text(
                                   '${topProducts[i].stock} ${topProducts[i].unit} • ${store.categoryById(topProducts[i].categoryId).name}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.muted,
                                     fontSize: 12,
                                   ),
@@ -204,7 +204,7 @@ class ReportsScreen extends StatelessWidget {
                                   Text(
                                     '${product.sku} • ${store.supplierById(product.supplierId).name} • '
                                     '${store.supplierById(product.supplierId).leadTimeDays}-day lead time',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.muted,
                                       fontSize: 12,
                                     ),
@@ -259,7 +259,7 @@ class ReportsScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Copy this CSV and paste it into Excel, Google Sheets or save it as a .csv file.',
                 style: TextStyle(color: AppColors.muted),
               ),
@@ -343,7 +343,7 @@ class _CategoryReportRow extends StatelessWidget {
               ),
               Text(
                 '${products.length} products • $units units',
-                style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                style: TextStyle(color: AppColors.muted, fontSize: 12),
               ),
               const SizedBox(height: 7),
               ClipRRect(
@@ -368,7 +368,7 @@ class _CategoryReportRow extends StatelessWidget {
             ),
             Text(
               '${(share * 100).toStringAsFixed(1)}%',
-              style: const TextStyle(color: AppColors.muted, fontSize: 12),
+              style: TextStyle(color: AppColors.muted, fontSize: 12),
             ),
           ],
         ),

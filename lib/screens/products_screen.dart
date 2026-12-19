@@ -131,11 +131,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   for (var i = 0; i < products.length; i++) ...[
                     _ProductRow(store: widget.store, product: products[i]),
                     if (i != products.length - 1)
-                      const Divider(
-                        height: 1,
-                        indent: 76,
-                        color: AppColors.border,
-                      ),
+                      Divider(height: 1, indent: 76, color: AppColors.border),
                   ],
                 ],
               ),
@@ -191,16 +187,13 @@ class _ProductRow extends StatelessWidget {
                     children: [
                       Text(
                         product.sku,
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: AppColors.muted, fontSize: 12),
                       ),
                       CategoryChip(category: category),
                       if (!isMobile(context))
                         Text(
                           supplier.name,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.muted,
                             fontSize: 12,
                           ),
@@ -222,10 +215,7 @@ class _ProductRow extends StatelessWidget {
                   if (!isMobile(context))
                     Text(
                       'cost ${money(product.costPrice)} • ${product.marginPercent.toStringAsFixed(0)}% margin',
-                      style: const TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: AppColors.muted, fontSize: 12),
                     ),
                 ],
               ),
@@ -249,7 +239,7 @@ class _ProductRow extends StatelessWidget {
               ),
             ),
             PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert_rounded, color: AppColors.muted),
+              icon: Icon(Icons.more_vert_rounded, color: AppColors.muted),
               onSelected: (value) async {
                 switch (value) {
                   case 'view':
@@ -329,6 +319,8 @@ void showProductDetail(
                 ],
               ),
               const SizedBox(height: 18),
+              Center(child: BarcodeLabel(sku: product.sku)),
+              const SizedBox(height: 18),
               _detailRow('Stock on hand', '${product.stock} ${product.unit}'),
               _detailRow(
                 'Reorder level',
@@ -351,7 +343,7 @@ void showProductDetail(
               ),
               const SizedBox(height: 6),
               if (history.isEmpty)
-                const Text(
+                Text(
                   'No movements yet.',
                   style: TextStyle(color: AppColors.muted),
                 )
@@ -417,7 +409,7 @@ Widget _detailRow(String label, String value) {
     child: Row(
       children: [
         Expanded(
-          child: Text(label, style: const TextStyle(color: AppColors.muted)),
+          child: Text(label, style: TextStyle(color: AppColors.muted)),
         ),
         Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
       ],

@@ -262,7 +262,7 @@ class _CustomerCard extends StatelessWidget {
                             customer.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
                               color: AppColors.ink,
@@ -277,7 +277,7 @@ class _CustomerCard extends StatelessWidget {
                               _SegmentChip(segment: customer.segment),
                               Text(
                                 customer.city,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.muted,
                                   fontSize: 12.5,
                                 ),
@@ -288,7 +288,7 @@ class _CustomerCard extends StatelessWidget {
                       ),
                     ),
                     PopupMenuButton<String>(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.more_vert_rounded,
                         color: AppColors.muted,
                       ),
@@ -333,7 +333,7 @@ class _CustomerCard extends StatelessWidget {
                 _infoRow(Icons.person_outline_rounded, customer.contactPerson),
                 _infoRow(Icons.mail_outline_rounded, customer.email),
                 _infoRow(Icons.phone_outlined, customer.phone),
-                const Divider(height: 26, color: AppColors.border),
+                Divider(height: 26, color: AppColors.border),
                 Row(
                   children: [
                     _miniStat('$orders', 'orders'),
@@ -364,7 +364,7 @@ class _CustomerCard extends StatelessWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16.5,
               fontWeight: FontWeight.w800,
               color: AppColors.ink,
@@ -374,7 +374,7 @@ class _CustomerCard extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: AppColors.muted, fontSize: 11.5),
+            style: TextStyle(color: AppColors.muted, fontSize: 11.5),
           ),
         ],
       ),
@@ -435,7 +435,7 @@ class _CustomerCard extends StatelessWidget {
                   ),
                   Text(
                     '${customer.segment.label} · ${customer.city}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: AppColors.muted,
                       fontWeight: FontWeight.normal,
@@ -500,7 +500,7 @@ class _CustomerCard extends StatelessWidget {
                                     stat.$2,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w800,
                                       color: AppColors.ink,
@@ -509,7 +509,7 @@ class _CustomerCard extends StatelessWidget {
                                   const SizedBox(height: 2),
                                   Text(
                                     stat.$1,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.muted,
                                       fontSize: 12,
                                     ),
@@ -535,7 +535,7 @@ class _CustomerCard extends StatelessWidget {
                       Text(
                         '${money(outstanding)} of '
                         '${money(customer.creditLimit)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.muted,
                           fontSize: 12.5,
                         ),
@@ -556,7 +556,7 @@ class _CustomerCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 if (orders.isEmpty)
-                  const Text(
+                  Text(
                     'No orders yet — pick this customer on a new sales order.',
                     style: TextStyle(color: AppColors.muted, fontSize: 13),
                   )
@@ -566,7 +566,7 @@ class _CustomerCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.point_of_sale_rounded,
                             size: 17,
                             color: AppColors.muted,
@@ -600,7 +600,7 @@ class _CustomerCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.assignment_return_outlined,
                             size: 17,
                             color: AppColors.muted,

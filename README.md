@@ -59,6 +59,7 @@ https://fahadriaz008.github.io/inventory-management-system/
   modules), floating pill bottom navigation on small screens (eight
   entries; Returns opens from the Customers / Sales Orders headers so
   the pill stays clean at 360px), English UI text throughout.
+- **Complete** — Alerts centre (out/low stock, overdue purchase & sales orders from the header bell), full dark mode toggle (mobile header + web sidebar, whole app shifts together), and a barcode label on every product detail drawn from its SKU.
 - **Dribbble-inspired redesign** — emerald SaaS palette, floating dark pill bottom navigation with expanding selected label, clean mobile header with low-stock alert badge, soft tinted stat cards, rounded 22px cards and dark selected filter chips.
 - **Mobile-first formatting** — compact phone layout on every screen: 2-column stat cards, full-width actions, one-line scrolling filter chips, tidy bottom navigation (only the selected label shows), no overflow at 360–390px (covered by widget tests).
 - **Aurora Glass motion design** — a signature animated identity: drifting

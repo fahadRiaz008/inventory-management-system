@@ -114,11 +114,7 @@ class _MovementsScreenState extends State<MovementsScreen> {
                   for (var i = 0; i < movements.length; i++) ...[
                     MovementRow(store: widget.store, movement: movements[i]),
                     if (i != movements.length - 1)
-                      const Divider(
-                        height: 1,
-                        indent: 52,
-                        color: AppColors.border,
-                      ),
+                      Divider(height: 1, indent: 52, color: AppColors.border),
                   ],
                 ],
               ),

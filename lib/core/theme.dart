@@ -1,14 +1,22 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
+  /// Dark mode flag, flipped by the app shell toggle. Colour getters
+  /// below read it so every screen shifts together at once.
+  static bool dark = false;
+
   static const primary = Color(0xFF059669);
   static const primaryDark = Color(0xFF065F46);
   static const accent = Color(0xFF0D9488);
-  static const background = Color(0xFFF5F7F6);
-  static const surface = Colors.white;
-  static const ink = Color(0xFF0C1A17);
-  static const muted = Color(0xFF64748B);
-  static const border = Color(0xFFE3EAE6);
+  static Color get background =>
+      dark ? const Color(0xFF0B1512) : const Color(0xFFF5F7F6);
+  static Color get surface => dark ? const Color(0xFF14211C) : Colors.white;
+  static Color get ink =>
+      dark ? const Color(0xFFE7F2ED) : const Color(0xFF0C1A17);
+  static Color get muted =>
+      dark ? const Color(0xFF93A89E) : const Color(0xFF64748B);
+  static Color get border =>
+      dark ? const Color(0xFF24362E) : const Color(0xFFE3EAE6);
   static const success = Color(0xFF15803D);
   static const warning = Color(0xFFD97706);
   static const danger = Color(0xFFDC2626);
@@ -21,10 +29,10 @@ class AppColors {
   );
 }
 
-ThemeData buildAppTheme() {
+ThemeData buildAppTheme({bool dark = false}) {
   final scheme = ColorScheme.fromSeed(
     seedColor: AppColors.primary,
-    brightness: Brightness.light,
+    brightness: dark ? Brightness.dark : Brightness.light,
   );
   return ThemeData(
     useMaterial3: true,
@@ -41,14 +49,14 @@ ThemeData buildAppTheme() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Colors.white,
+      fillColor: AppColors.surface,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.border),
+        borderSide: BorderSide(color: AppColors.border),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.border),
+        borderSide: BorderSide(color: AppColors.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -65,11 +73,11 @@ ThemeData buildAppTheme() {
       ),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: Colors.white,
-      selectedColor: AppColors.ink,
+      backgroundColor: AppColors.surface,
+      selectedColor: dark ? AppColors.primary : AppColors.ink,
       checkmarkColor: Colors.white,
       showCheckmark: false,
-      labelStyle: const TextStyle(
+      labelStyle: TextStyle(
         color: AppColors.ink,
         fontWeight: FontWeight.w600,
         fontSize: 13,
@@ -81,12 +89,12 @@ ThemeData buildAppTheme() {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-      side: const BorderSide(color: AppColors.border),
+      side: BorderSide(color: AppColors.border),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.ink,
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),

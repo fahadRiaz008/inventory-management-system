@@ -176,7 +176,7 @@ class DashboardScreen extends StatelessWidget {
             child: const Text('View all'),
           ),
           child: recent.isEmpty
-              ? const Text(
+              ? Text(
                   'No movements recorded yet.',
                   style: TextStyle(color: AppColors.muted),
                 )
@@ -336,7 +336,7 @@ class _CategoryBars extends StatelessWidget {
       ..sort((a, b) => b.value.compareTo(a.value));
     final maxValue = entries.fold<double>(0, (m, e) => math.max(m, e.value));
     if (maxValue <= 0) {
-      return const Text(
+      return Text(
         'Add products to see category values.',
         style: TextStyle(color: AppColors.muted),
       );
@@ -368,7 +368,7 @@ class _CategoryBars extends StatelessWidget {
                     ),
                     Text(
                       compactMoney(entries[i].value),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.muted,
                         fontWeight: FontWeight.w600,
                       ),
@@ -421,7 +421,7 @@ class _LowStockRow extends StatelessWidget {
                 ),
                 Text(
                   '${product.sku} • reorder at ${product.reorderLevel}',
-                  style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                  style: TextStyle(color: AppColors.muted, fontSize: 12),
                 ),
               ],
             ),
@@ -491,7 +491,7 @@ class MovementRow extends StatelessWidget {
                 ),
                 Text(
                   '${movement.type.label} • ${movement.reason} • ${dateTimeLabel(movement.createdAt)}',
-                  style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                  style: TextStyle(color: AppColors.muted, fontSize: 12),
                 ),
               ],
             ),

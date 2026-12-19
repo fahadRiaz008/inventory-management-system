@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'core/theme.dart';
 import 'data/inventory_store.dart';
 import 'data/supabase_service.dart';
+import 'screens/alerts_screen.dart';
 import 'screens/customers_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/movements_screen.dart';
@@ -14,18 +15,34 @@ import 'screens/sales_orders_screen.dart';
 import 'screens/suppliers_screen.dart';
 import 'widgets/animations.dart';
 
-class InventoryApp extends StatelessWidget {
+class InventoryApp extends StatefulWidget {
   const InventoryApp({super.key, required this.store});
 
   final InventoryStore store;
+
+  @override
+  State<InventoryApp> createState() => _InventoryAppState();
+}
+
+class _InventoryAppState extends State<InventoryApp> {
+  bool _dark = false;
+
+  void _toggleDark() => setState(() {
+        _dark = !_dark;
+        AppColors.dark = _dark;
+      });
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Inventory Management System',
       debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(),
-      home: AppShell(store: store),
+      theme: buildAppTheme(dark: _dark),
+      home: AppShell(
+        store: widget.store,
+        dark: _dark,
+        onToggleDark: _toggleDark,
+      ),
     );
   }
 }
@@ -79,9 +96,16 @@ const _destinations = [
 ];
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, required this.store});
+  const AppShell({
+    super.key,
+    required this.store,
+    this.dark = false,
+    this.onToggleDark,
+  });
 
   final InventoryStore store;
+  final bool dark;
+  final VoidCallback? onToggleDark;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -110,6 +134,7 @@ class _AppShellState extends State<AppShell> {
           CustomersScreen(store: widget.store, onOpenReturns: () => _select(7)),
           ReturnsScreen(store: widget.store),
           ReportsScreen(store: widget.store),
+          AlertsScreen(store: widget.store, onNavigate: _select),
         ];
         return LayoutBuilder(
           builder: (context, constraints) {
@@ -156,14 +181,16 @@ class _AppShellState extends State<AppShell> {
                     children: [
                       _MobileHeader(
                         lowStockCount: widget.store.lowStockProducts.length,
-                        onAlerts: () => _select(1),
+                        onAlerts: () => _select(9),
+                        dark: widget.dark,
+                        onToggleDark: widget.onToggleDark,
                       ),
                       Expanded(child: body),
                     ],
                   ),
                 ),
                 bottomNavigationBar: _FloatingNav(
-                  index: _index,
+                  index: _index < _destinations.length ? _index : -1,
                   onSelect: _select,
                 ),
               );
@@ -175,6 +202,8 @@ class _AppShellState extends State<AppShell> {
                     index: _index,
                     onSelect: _select,
                     lowStockCount: widget.store.lowStockProducts.length,
+                    dark: widget.dark,
+                    onToggleDark: widget.onToggleDark,
                   ),
                   Expanded(child: body),
                 ],
@@ -207,10 +236,17 @@ const _shortLabels = [
 const _mobileIndices = [0, 1, 2, 3, 4, 5, 6, 8];
 
 class _MobileHeader extends StatelessWidget {
-  const _MobileHeader({required this.lowStockCount, required this.onAlerts});
+  const _MobileHeader({
+    required this.lowStockCount,
+    required this.onAlerts,
+    this.dark = false,
+    this.onToggleDark,
+  });
 
   final int lowStockCount;
   final VoidCallback onAlerts;
+  final bool dark;
+  final VoidCallback? onToggleDark;
 
   @override
   Widget build(BuildContext context) {
@@ -239,7 +275,7 @@ class _MobileHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -259,18 +295,33 @@ class _MobileHeader extends StatelessWidget {
               ],
             ),
           ),
+          Material(
+            color: AppColors.surface,
+            shape: CircleBorder(side: BorderSide(color: AppColors.border)),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onToggleDark,
+              child: Padding(
+                padding: const EdgeInsets.all(11),
+                child: Icon(
+                  dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+                  size: 21,
+                  color: AppColors.ink,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
           Stack(
             clipBehavior: Clip.none,
             children: [
               Material(
                 color: Colors.white,
-                shape: const CircleBorder(
-                  side: BorderSide(color: AppColors.border),
-                ),
+                shape: CircleBorder(side: BorderSide(color: AppColors.border)),
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: onAlerts,
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.all(11),
                     child: Icon(
                       Icons.notifications_outlined,
@@ -447,11 +498,15 @@ class _Sidebar extends StatelessWidget {
     required this.index,
     required this.onSelect,
     required this.lowStockCount,
+    this.dark = false,
+    this.onToggleDark,
   });
 
   final int index;
   final ValueChanged<int> onSelect;
   final int lowStockCount;
+  final bool dark;
+  final VoidCallback? onToggleDark;
 
   @override
   Widget build(BuildContext context) {
@@ -621,8 +676,9 @@ class _Sidebar extends StatelessWidget {
                                           ),
                                           decoration: BoxDecoration(
                                             color: AppColors.warning,
-                                            borderRadius:
-                                                BorderRadius.circular(999),
+                                            borderRadius: BorderRadius.circular(
+                                              999,
+                                            ),
                                           ),
                                           child: Text(
                                             '$lowStockCount',

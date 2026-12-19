@@ -130,19 +130,13 @@ class _SupplierCard extends StatelessWidget {
                       ),
                       Text(
                         supplier.city,
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 13,
-                        ),
+                        style: TextStyle(color: AppColors.muted, fontSize: 13),
                       ),
                     ],
                   ),
                 ),
                 PopupMenuButton<String>(
-                  icon: const Icon(
-                    Icons.more_vert_rounded,
-                    color: AppColors.muted,
-                  ),
+                  icon: Icon(Icons.more_vert_rounded, color: AppColors.muted),
                   onSelected: (value) async {
                     if (value == 'edit') {
                       showSupplierDialog(context, store, supplier: supplier);
@@ -180,7 +174,7 @@ class _SupplierCard extends StatelessWidget {
               Icons.schedule_rounded,
               '${supplier.leadTimeDays}-day lead time',
             ),
-            const Divider(height: 28, color: AppColors.border),
+            Divider(height: 28, color: AppColors.border),
             Row(
               children: [
                 Expanded(
@@ -194,7 +188,7 @@ class _SupplierCard extends StatelessWidget {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const Text(
+                      Text(
                         'products',
                         style: TextStyle(color: AppColors.muted, fontSize: 12),
                       ),
@@ -212,7 +206,7 @@ class _SupplierCard extends StatelessWidget {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const Text(
+                      Text(
                         'stock value',
                         style: TextStyle(color: AppColors.muted, fontSize: 12),
                       ),

@@ -164,10 +164,7 @@ class StatCard extends StatelessWidget {
                       child: Text(
                         caption!,
                         textAlign: TextAlign.end,
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: AppColors.muted, fontSize: 12),
                       ),
                     ),
                 ],
@@ -220,8 +217,8 @@ class StatusPill extends StatelessWidget {
     final color = product.isOutOfStock
         ? AppColors.danger
         : product.isLowStock
-        ? AppColors.warning
-        : AppColors.success;
+            ? AppColors.warning
+            : AppColors.success;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -322,7 +319,7 @@ class EmptyState extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
                 color: AppColors.ink,
@@ -332,7 +329,7 @@ class EmptyState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.muted),
+              style: TextStyle(color: AppColors.muted),
             ),
             if (action != null) ...[const SizedBox(height: 18), action!],
           ],
@@ -373,7 +370,7 @@ class SectionCard extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
                             color: AppColors.ink,
@@ -383,7 +380,7 @@ class SectionCard extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             subtitle!,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.muted,
                               fontSize: 13,
                             ),
@@ -471,4 +468,68 @@ class AvatarBadge extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Printable-style barcode label drawn from the SKU (bars derived from
+/// the SKU characters), shown on the product detail.
+class BarcodeLabel extends StatelessWidget {
+  const BarcodeLabel({super.key, required this.sku});
+
+  final String sku;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CustomPaint(size: const Size(180, 52), painter: _BarcodePainter(sku)),
+          const SizedBox(height: 6),
+          Text(
+            sku,
+            style: const TextStyle(
+              color: Color(0xFF0C1A17),
+              fontWeight: FontWeight.w700,
+              letterSpacing: 2.5,
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BarcodePainter extends CustomPainter {
+  const _BarcodePainter(this.sku);
+
+  final String sku;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = const Color(0xFF0C1A17);
+    var x = 0.0;
+    final units = <int>[];
+    for (final code in sku.codeUnits) {
+      units.addAll([code % 3 + 1, (code ~/ 3) % 2 + 1, (code ~/ 7) % 3 + 1]);
+    }
+    var i = 0;
+    while (x < size.width && units.isNotEmpty) {
+      final w = units[i % units.length] * 1.7;
+      if (i.isEven) {
+        canvas.drawRect(Rect.fromLTWH(x, 0, w, size.height), paint);
+      }
+      x += w + 1.4;
+      i++;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BarcodePainter old) => old.sku != sku;
 }
