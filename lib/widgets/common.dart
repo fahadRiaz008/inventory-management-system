@@ -220,8 +220,8 @@ class StatusPill extends StatelessWidget {
     final color = product.isOutOfStock
         ? AppColors.danger
         : product.isLowStock
-            ? AppColors.warning
-            : AppColors.success;
+        ? AppColors.warning
+        : AppColors.success;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -358,8 +358,7 @@ class SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FadeSlideIn(
-      delay: const Duration(milliseconds: 120),
+    return ScrollReveal(
       child: Card(
         child: Padding(
           padding: EdgeInsets.all(isMobile(context) ? 16 : 20),

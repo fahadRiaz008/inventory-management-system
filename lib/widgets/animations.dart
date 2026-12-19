@@ -80,6 +80,84 @@ class _FadeSlideInState extends State<FadeSlideIn>
   }
 }
 
+/// Portfolio-style soft scroll reveal: the child stays hidden until it
+/// scrolls into view, then glides up with a fade (56px rise,
+/// easeOutCubic) — the same soft scroll animation as Fahad's portfolio.
+/// Standing rule: every web app in this series uses this on cards and
+/// sections.
+class ScrollReveal extends StatefulWidget {
+  const ScrollReveal({super.key, required this.child, this.rise = 56});
+
+  final Widget child;
+  final double rise;
+
+  @override
+  State<ScrollReveal> createState() => _ScrollRevealState();
+}
+
+class _ScrollRevealState extends State<ScrollReveal>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 720),
+  );
+  late final Animation<double> _curve = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOutCubic,
+  );
+  ScrollPosition? _position;
+  bool _revealed = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final position = Scrollable.maybeOf(context)?.position;
+    if (position != _position) {
+      _position?.removeListener(_check);
+      _position = position;
+      _position?.addListener(_check);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  void _check() {
+    if (_revealed || !mounted) return;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final viewport = MediaQuery.sizeOf(context).height;
+    if (top < viewport * 0.94) {
+      _revealed = true;
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _position?.removeListener(_check);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _curve,
+      builder: (context, child) {
+        final t = _curve.value;
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(0, widget.rise * (1 - t)),
+            child: child,
+          ),
+        );
+      },
+      child: widget.child,
+    );
+  }
+}
+
 /// Gently bobs its child up and down forever — for logos and hero icons.
 class GentleFloat extends StatefulWidget {
   const GentleFloat({super.key, required this.child, this.distance = 6});
@@ -143,29 +221,31 @@ class _HoverLiftState extends State<HoverLift> {
 
   @override
   Widget build(BuildContext context) {
-    final glow = widget.glowColor ?? const Color(0xFF4F46E5);
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovering = true),
-      onExit: (_) => setState(() => _hovering = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOut,
-        transform: Matrix4.translationValues(0, _hovering ? -5 : 0, 0),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(widget.borderRadius),
-          boxShadow: [
-            BoxShadow(
-              color: glow.withValues(alpha: _hovering ? 0.22 : 0.0),
-              blurRadius: 26,
-              offset: const Offset(0, 14),
-            ),
-          ],
-        ),
-        child: AnimatedScale(
-          scale: _hovering ? 1.012 : 1.0,
+    final glow = widget.glowColor ?? const Color(0xFF059669);
+    return ScrollReveal(
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hovering = true),
+        onExit: (_) => setState(() => _hovering = false),
+        child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOut,
-          child: widget.child,
+          transform: Matrix4.translationValues(0, _hovering ? -5 : 0, 0),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(widget.borderRadius),
+            boxShadow: [
+              BoxShadow(
+                color: glow.withValues(alpha: _hovering ? 0.22 : 0.0),
+                blurRadius: 26,
+                offset: const Offset(0, 14),
+              ),
+            ],
+          ),
+          child: AnimatedScale(
+            scale: _hovering ? 1.012 : 1.0,
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOut,
+            child: widget.child,
+          ),
         ),
       ),
     );
