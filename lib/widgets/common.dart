@@ -132,6 +132,7 @@ class StatCard extends StatelessWidget {
     return HoverLift(
       glowColor: color,
       child: Card(
+        color: Color.alphaBlend(color.withValues(alpha: 0.055), Colors.white),
         child: Padding(
           padding: EdgeInsets.all(mobile ? 14 : 18),
           child: Column(

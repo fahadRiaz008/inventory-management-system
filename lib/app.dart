@@ -133,35 +133,21 @@ class _AppShellState extends State<AppShell> {
             );
             if (!wide) {
               return Scaffold(
-                appBar: AppBar(
-                  backgroundColor: AppColors.sidebar,
-                  foregroundColor: Colors.white,
-                  title: const Text(
-                    'Inventory Manager',
-                    style: TextStyle(fontWeight: FontWeight.w800),
+                body: SafeArea(
+                  bottom: false,
+                  child: Column(
+                    children: [
+                      _MobileHeader(
+                        lowStockCount: widget.store.lowStockProducts.length,
+                        onAlerts: () => _select(1),
+                      ),
+                      Expanded(child: body),
+                    ],
                   ),
                 ),
-                body: body,
-                bottomNavigationBar: NavigationBar(
-                  height: 66,
-                  labelBehavior:
-                      NavigationDestinationLabelBehavior.onlyShowSelected,
-                  selectedIndex: _index,
-                  onDestinationSelected: _select,
-                  destinations: [
-                    for (final d in _destinations)
-                      NavigationDestination(
-                        icon: Icon(d.icon),
-                        selectedIcon: Icon(d.selectedIcon),
-                        label: d.label == 'Stock Movements'
-                            ? 'Movements'
-                            : d.label == 'Purchase Orders'
-                                ? 'Orders'
-                                : d.label == 'Sales Orders'
-                                    ? 'Sales'
-                                    : d.label,
-                      ),
-                  ],
+                bottomNavigationBar: _FloatingNav(
+                  index: _index,
+                  onSelect: _select,
                 ),
               );
             }
@@ -180,6 +166,218 @@ class _AppShellState extends State<AppShell> {
           },
         );
       },
+    );
+  }
+}
+
+/// Short labels for the floating mobile navigation pill.
+const _shortLabels = [
+  'Home',
+  'Products',
+  'Suppliers',
+  'Stock',
+  'Purchase',
+  'Sales',
+  'Reports',
+];
+
+class _MobileHeader extends StatelessWidget {
+  const _MobileHeader({required this.lowStockCount, required this.onAlerts});
+
+  final int lowStockCount;
+  final VoidCallback onAlerts;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              gradient: AppColors.heroGradient,
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.40),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: const Icon(
+              Icons.warehouse_rounded,
+              color: Colors.white,
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 12),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Inventory Manager',
+                  style: TextStyle(
+                    fontSize: 17.5,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.ink,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                Text(
+                  'Stock, orders & reports',
+                  style: TextStyle(fontSize: 12.5, color: AppColors.muted),
+                ),
+              ],
+            ),
+          ),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Material(
+                color: Colors.white,
+                shape: const CircleBorder(
+                  side: BorderSide(color: AppColors.border),
+                ),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: onAlerts,
+                  child: const Padding(
+                    padding: EdgeInsets.all(11),
+                    child: Icon(
+                      Icons.notifications_outlined,
+                      size: 21,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                ),
+              ),
+              if (lowStockCount > 0)
+                Positioned(
+                  right: -2,
+                  top: -2,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.danger,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                    child: Text(
+                      '$lowStockCount',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Dribbble-style floating dark pill navigation: the selected item
+/// expands into a gradient pill with its label, the rest stay as
+/// clean icons.
+class _FloatingNav extends StatelessWidget {
+  const _FloatingNav({required this.index, required this.onSelect});
+
+  final int index;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+        child: Container(
+          padding: const EdgeInsets.all(7),
+          decoration: BoxDecoration(
+            color: AppColors.sidebar,
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.ink.withValues(alpha: 0.28),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < _destinations.length; i++)
+                  Semantics(
+                    label: 'nav-${_shortLabels[i]}',
+                    button: true,
+                    selected: i == index,
+                    child: GestureDetector(
+                      onTap: () => onSelect(i),
+                      behavior: HitTestBehavior.opaque,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 320),
+                        curve: Curves.easeOutCubic,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: i == index ? 14 : 9,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: i == index ? AppColors.heroGradient : null,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              i == index
+                                  ? _destinations[i].selectedIcon
+                                  : _destinations[i].icon,
+                              size: 21,
+                              color: i == index
+                                  ? Colors.white
+                                  : const Color(0xFF9DB8AE),
+                            ),
+                            AnimatedSize(
+                              duration: const Duration(milliseconds: 320),
+                              curve: Curves.easeOutCubic,
+                              child: i == index
+                                  ? Padding(
+                                      padding: const EdgeInsets.only(left: 7),
+                                      child: Text(
+                                        _shortLabels[i],
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -236,7 +434,7 @@ class _Sidebar extends StatelessWidget {
       width: 272,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF17152E), Color(0xFF241B4D), Color(0xFF123B3C)],
+          colors: [Color(0xFF0A1F1A), Color(0xFF0C2B23), Color(0xFF083344)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -291,7 +489,7 @@ class _Sidebar extends StatelessWidget {
                           Text(
                             'Management System',
                             style: TextStyle(
-                              color: Color(0xFFA5B4FC),
+                              color: Color(0xFF6EE7B7),
                               fontSize: 12.5,
                             ),
                           ),
@@ -307,7 +505,7 @@ class _Sidebar extends StatelessWidget {
                 child: Text(
                   'MAIN MENU',
                   style: TextStyle(
-                    color: Color(0xFF8B8BB8),
+                    color: Color(0xFF7FA396),
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.4,
@@ -364,7 +562,7 @@ class _Sidebar extends StatelessWidget {
                                     : _destinations[i].icon,
                                 color: i == index
                                     ? Colors.white
-                                    : const Color(0xFFC7C9E8),
+                                    : const Color(0xFFC4D8D0),
                                 size: 21,
                               ),
                               const SizedBox(width: 13),
@@ -374,7 +572,7 @@ class _Sidebar extends StatelessWidget {
                                   style: TextStyle(
                                     color: i == index
                                         ? Colors.white
-                                        : const Color(0xFFC7C9E8),
+                                        : const Color(0xFFC4D8D0),
                                     fontWeight: i == index
                                         ? FontWeight.w700
                                         : FontWeight.w500,
@@ -447,7 +645,7 @@ class _Sidebar extends StatelessWidget {
                     Text(
                       'Schema, RLS policies and seed SQL are in the supabase/ folder of the repo.',
                       style: TextStyle(
-                        color: Color(0xFFB9BBD9),
+                        color: Color(0xFFA9C4BA),
                         fontSize: 12.5,
                         height: 1.4,
                       ),
@@ -459,7 +657,7 @@ class _Sidebar extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(24, 0, 24, 20),
                 child: Text(
                   'Built with Flutter Web',
-                  style: TextStyle(color: Color(0xFF8B8BB8), fontSize: 12),
+                  style: TextStyle(color: Color(0xFF7FA396), fontSize: 12),
                 ),
               ),
             ],

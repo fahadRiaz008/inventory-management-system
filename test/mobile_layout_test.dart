@@ -15,16 +15,17 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1200));
       expect(tester.takeException(), isNull, reason: 'dashboard overflow');
 
-      // Visit every bottom-nav destination.
-      final nav = find.byType(NavigationBar);
-      expect(nav, findsOneWidget);
-      final destinations = find.descendant(
-        of: nav,
-        matching: find.byType(NavigationDestination),
-      );
-      final count = destinations.evaluate().length;
-      for (var i = 1; i < count; i++) {
-        await tester.tap(destinations.at(i));
+      // Visit every floating-nav destination.
+      const labels = [
+        'Products',
+        'Suppliers',
+        'Stock',
+        'Purchase',
+        'Sales',
+        'Reports',
+      ];
+      for (var i = 0; i < labels.length; i++) {
+        await tester.tap(find.bySemanticsLabel('nav-${labels[i]}'));
         await tester.pump(const Duration(milliseconds: 900));
         expect(tester.takeException(), isNull,
             reason: 'destination $i overflow at ${width.toInt()}px');

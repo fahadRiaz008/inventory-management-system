@@ -189,7 +189,7 @@ class _HeroBanner extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         gradient: AppColors.heroGradient,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
             color: AppColors.primary.withValues(alpha: 0.30),
