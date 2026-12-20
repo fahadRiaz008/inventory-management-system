@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/models.dart';
 import 'inventory_store.dart';
+import 'remote_sync.dart';
 
 double _num(Object? v) => v == null ? 0 : double.parse(v.toString());
 int _int(Object? v) => v == null ? 0 : int.parse(v.toString().split('.').first);
@@ -191,6 +192,7 @@ Future<InventoryStore?> loadStoreFromSupabase() async {
         ),
     ];
 
+    RemoteSync.enabled = true;
     return InventoryStore(
       categories: categories,
       suppliers: suppliers,

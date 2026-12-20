@@ -1,6 +1,10 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:flutter/foundation.dart' hide Category;
 
 import '../models/models.dart';
+import 'remote_sync.dart';
 import 'seed.dart';
 
 /// Single source of truth for the demo app.
@@ -39,8 +43,41 @@ class InventoryStore extends ChangeNotifier {
   final List<Customer> customers;
   final List<SalesReturn> returns;
 
-  int _counter = 1000;
-  String _nextId(String prefix) => '$prefix-${_counter++}';
+  final _random = Random.secure();
+
+  /// UUIDs so new records can be written straight to Supabase.
+  String _nextId(String prefix) {
+    final bytes = List<int>.generate(16, (_) => _random.nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
+        '${hex.substring(12, 16)}-${hex.substring(16, 20)}-'
+        '${hex.substring(20)}';
+  }
+
+  final List<String> _deletedProductIds = [];
+  final List<String> _deletedSupplierIds = [];
+  final List<String> _deletedCustomerIds = [];
+  Timer? _syncTimer;
+
+  @override
+  void notifyListeners() {
+    super.notifyListeners();
+    if (!RemoteSync.enabled) return;
+    _syncTimer?.cancel();
+    _syncTimer = Timer(const Duration(milliseconds: 800), () {
+      RemoteSync.syncAll(
+        this,
+        deletedProductIds: List.of(_deletedProductIds),
+        deletedSupplierIds: List.of(_deletedSupplierIds),
+        deletedCustomerIds: List.of(_deletedCustomerIds),
+      );
+      _deletedProductIds.clear();
+      _deletedSupplierIds.clear();
+      _deletedCustomerIds.clear();
+    });
+  }
 
   // ---- lookups -----------------------------------------------------------
   Category categoryById(String id) => categories.firstWhere(
@@ -154,6 +191,7 @@ class InventoryStore extends ChangeNotifier {
   }
 
   void deleteProduct(String id) {
+    _deletedProductIds.add(id);
     products.removeWhere((p) => p.id == id);
     movements.removeWhere((m) => m.productId == id);
     notifyListeners();
@@ -192,6 +230,7 @@ class InventoryStore extends ChangeNotifier {
   /// Returns false when products still reference this supplier.
   bool deleteSupplier(String id) {
     if (productCountForSupplier(id) > 0) return false;
+    _deletedSupplierIds.add(id);
     suppliers.removeWhere((s) => s.id == id);
     notifyListeners();
     return true;
@@ -274,8 +313,7 @@ class InventoryStore extends ChangeNotifier {
     required List<PurchaseOrderItem> items,
     required DateTime expectedAt,
   }) {
-    final nextNumber =
-        1046 + purchaseOrders.where((o) => o.id.startsWith('po-new')).length;
+    final nextNumber = 1046 + purchaseOrders.length;
     final order = PurchaseOrder(
       id: _nextId('po-new'),
       number: 'PO-$nextNumber',
@@ -604,6 +642,7 @@ class InventoryStore extends ChangeNotifier {
         returnsForCustomer(customer).isNotEmpty) {
       return false;
     }
+    _deletedCustomerIds.add(id);
     customers.removeWhere((c) => c.id == id);
     notifyListeners();
     return true;
