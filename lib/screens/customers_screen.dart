@@ -697,7 +697,7 @@ Future<void> showCustomerDialog(
                         child: TextFormField(
                           controller: contact,
                           decoration: const InputDecoration(
-                            labelText: 'Contact person *',
+                            labelText: 'Contact *',
                           ),
                           validator: required,
                         ),
@@ -757,7 +757,7 @@ Future<void> showCustomerDialog(
                             FilteringTextInputFormatter.digitsOnly,
                           ],
                           decoration: const InputDecoration(
-                            labelText: 'Credit limit (Rs)',
+                            labelText: 'Credit (Rs)',
                             hintText: '0 = no limit set',
                           ),
                           validator: (value) {
@@ -775,8 +775,8 @@ Future<void> showCustomerDialog(
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<CustomerSegment>(
-                    initialValue: segment,
                     isExpanded: true,
+                    initialValue: segment,
                     decoration: const InputDecoration(labelText: 'Segment'),
                     items: [
                       for (final value in CustomerSegment.values)

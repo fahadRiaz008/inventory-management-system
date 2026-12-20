@@ -185,8 +185,10 @@ class ReportsScreen extends StatelessWidget {
           child: reorder.isEmpty
               ? Row(
                   children: [
-                    const Icon(Icons.check_circle_outline,
-                        color: AppColors.success),
+                    const Icon(
+                      Icons.check_circle_outline,
+                      color: AppColors.success,
+                    ),
                     SizedBox(width: 10),
                     Expanded(
                       child: Text(

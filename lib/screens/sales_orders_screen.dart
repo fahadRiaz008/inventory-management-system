@@ -195,9 +195,9 @@ class _SalesOrdersScreenState extends State<SalesOrdersScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       DropdownButtonFormField<String>(
+                        isExpanded: true,
                         key: const ValueKey('so-customer-picker'),
                         initialValue: selectedCustomerId,
-                        isExpanded: true,
                         decoration: const InputDecoration(
                           labelText: 'Customer',
                         ),
@@ -410,8 +410,8 @@ class _SalesOrdersScreenState extends State<SalesOrdersScreen> {
           children: [
             Expanded(
               child: DropdownButtonFormField<String>(
-                initialValue: line.productId,
                 isExpanded: true,
+                initialValue: line.productId,
                 decoration: const InputDecoration(labelText: 'Product'),
                 items: [
                   for (final p in store.products)
@@ -461,7 +461,7 @@ class _SalesOrdersScreenState extends State<SalesOrdersScreen> {
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                 ],
-                decoration: const InputDecoration(labelText: 'Unit price'),
+                decoration: const InputDecoration(labelText: 'Price (Rs)'),
                 onChanged: (_) => onChanged(),
                 validator: (value) {
                   final parsed = double.tryParse(value?.trim() ?? '');

@@ -295,7 +295,7 @@ Future<void> showSupplierDialog(
                       child: TextFormField(
                         controller: contact,
                         decoration: const InputDecoration(
-                          labelText: 'Contact person *',
+                          labelText: 'Contact *',
                         ),
                         validator: required,
                       ),
@@ -341,7 +341,7 @@ Future<void> showSupplierDialog(
                         controller: lead,
                         keyboardType: TextInputType.number,
                         decoration: const InputDecoration(
-                          labelText: 'Lead time (days) *',
+                          labelText: 'Lead days *',
                         ),
                         validator: (value) {
                           final parsed = int.tryParse(value ?? '');

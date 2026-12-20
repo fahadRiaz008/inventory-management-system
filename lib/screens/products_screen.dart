@@ -26,25 +26,24 @@ class _ProductsScreenState extends State<ProductsScreen> {
   List<Product> get _filtered {
     final query = _query.trim().toLowerCase();
     return widget.store.products.where((p) {
-        final matchesQuery =
-            query.isEmpty ||
-            p.name.toLowerCase().contains(query) ||
-            p.sku.toLowerCase().contains(query) ||
-            widget.store
-                .supplierById(p.supplierId)
-                .name
-                .toLowerCase()
-                .contains(query);
-        final matchesCategory =
-            _categoryId == null || p.categoryId == _categoryId;
-        final matchesStatus = switch (_status) {
-          _StatusFilter.all => true,
-          _StatusFilter.inStock => !p.isLowStock && !p.isOutOfStock,
-          _StatusFilter.low => p.isLowStock,
-          _StatusFilter.out => p.isOutOfStock,
-        };
-        return matchesQuery && matchesCategory && matchesStatus;
-      }).toList()
+      final matchesQuery = query.isEmpty ||
+          p.name.toLowerCase().contains(query) ||
+          p.sku.toLowerCase().contains(query) ||
+          widget.store
+              .supplierById(p.supplierId)
+              .name
+              .toLowerCase()
+              .contains(query);
+      final matchesCategory =
+          _categoryId == null || p.categoryId == _categoryId;
+      final matchesStatus = switch (_status) {
+        _StatusFilter.all => true,
+        _StatusFilter.inStock => !p.isLowStock && !p.isOutOfStock,
+        _StatusFilter.low => p.isLowStock,
+        _StatusFilter.out => p.isOutOfStock,
+      };
+      return matchesQuery && matchesCategory && matchesStatus;
+    }).toList()
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   }
 
@@ -312,9 +311,8 @@ void showProductDetail(
 ) {
   final category = store.categoryById(product.categoryId);
   final supplier = store.supplierById(product.supplierId);
-  final history = store.recentMovements
-      .where((m) => m.productId == product.id)
-      .take(5);
+  final history =
+      store.recentMovements.where((m) => m.productId == product.id).take(5);
   showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
@@ -539,6 +537,7 @@ Future<void> showProductDialog(
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: categoryId,
                           decoration: const InputDecoration(
                             labelText: 'Category',
@@ -557,6 +556,7 @@ Future<void> showProductDialog(
                       const SizedBox(width: 12),
                       Expanded(
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: supplierId,
                           decoration: const InputDecoration(
                             labelText: 'Supplier',
@@ -621,7 +621,7 @@ Future<void> showProductDialog(
                           controller: cost,
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
-                            labelText: 'Cost price (Rs) *',
+                            labelText: 'Cost (Rs) *',
                           ),
                           validator: positiveNumber,
                         ),
@@ -632,7 +632,7 @@ Future<void> showProductDialog(
                           controller: sale,
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
-                            labelText: 'Sale price (Rs) *',
+                            labelText: 'Sale (Rs) *',
                           ),
                           validator: positiveNumber,
                         ),
@@ -647,7 +647,7 @@ Future<void> showProductDialog(
                           controller: stock,
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
-                            labelText: 'Stock on hand *',
+                            labelText: 'Stock *',
                           ),
                           validator: nonNegativeInt,
                         ),
@@ -658,7 +658,7 @@ Future<void> showProductDialog(
                           controller: reorder,
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
-                            labelText: 'Reorder level *',
+                            labelText: 'Reorder *',
                           ),
                           validator: nonNegativeInt,
                         ),

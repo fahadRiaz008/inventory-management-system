@@ -188,9 +188,9 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       DropdownButtonFormField<String>(
+                        isExpanded: true,
                         key: const ValueKey('return-order'),
                         initialValue: selectedOrder.id,
-                        isExpanded: true,
                         decoration: const InputDecoration(
                           labelText: 'Sales order',
                         ),
@@ -233,8 +233,8 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
                       ],
                       const SizedBox(height: 4),
                       DropdownButtonFormField<ReturnReason>(
-                        initialValue: reason,
                         isExpanded: true,
+                        initialValue: reason,
                         decoration: const InputDecoration(labelText: 'Reason'),
                         items: [
                           for (final value in ReturnReason.values)

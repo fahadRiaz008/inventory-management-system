@@ -130,6 +130,7 @@ ThemeData buildAppTheme({bool dark = false}) {
       ),
     ),
     dialogTheme: DialogThemeData(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       titleTextStyle: TextStyle(

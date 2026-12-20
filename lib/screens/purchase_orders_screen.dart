@@ -164,6 +164,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: supplierId,
                       decoration: const InputDecoration(labelText: 'Supplier'),
                       items: [
@@ -183,6 +184,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                     ),
                     const SizedBox(height: 14),
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: productId,
                       decoration: const InputDecoration(labelText: 'Product'),
                       items: [

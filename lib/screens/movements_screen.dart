@@ -157,6 +157,7 @@ Future<void> showMovementDialog(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: productId,
                     decoration: const InputDecoration(labelText: 'Product'),
                     items: [
