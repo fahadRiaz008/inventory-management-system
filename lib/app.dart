@@ -316,7 +316,7 @@ class _MobileHeader extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               Material(
-                color: Colors.white,
+                color: AppColors.surface,
                 shape: CircleBorder(side: BorderSide(color: AppColors.border)),
                 child: InkWell(
                   customBorder: const CircleBorder(),
@@ -343,7 +343,7 @@ class _MobileHeader extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: AppColors.danger,
                       borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: Colors.white, width: 2),
+                      border: Border.all(color: AppColors.background, width: 2),
                     ),
                     child: Text(
                       '$lowStockCount',
