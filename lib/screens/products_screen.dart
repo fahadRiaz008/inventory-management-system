@@ -26,24 +26,25 @@ class _ProductsScreenState extends State<ProductsScreen> {
   List<Product> get _filtered {
     final query = _query.trim().toLowerCase();
     return widget.store.products.where((p) {
-      final matchesQuery = query.isEmpty ||
-          p.name.toLowerCase().contains(query) ||
-          p.sku.toLowerCase().contains(query) ||
-          widget.store
-              .supplierById(p.supplierId)
-              .name
-              .toLowerCase()
-              .contains(query);
-      final matchesCategory =
-          _categoryId == null || p.categoryId == _categoryId;
-      final matchesStatus = switch (_status) {
-        _StatusFilter.all => true,
-        _StatusFilter.inStock => !p.isLowStock && !p.isOutOfStock,
-        _StatusFilter.low => p.isLowStock,
-        _StatusFilter.out => p.isOutOfStock,
-      };
-      return matchesQuery && matchesCategory && matchesStatus;
-    }).toList()
+        final matchesQuery =
+            query.isEmpty ||
+            p.name.toLowerCase().contains(query) ||
+            p.sku.toLowerCase().contains(query) ||
+            widget.store
+                .supplierById(p.supplierId)
+                .name
+                .toLowerCase()
+                .contains(query);
+        final matchesCategory =
+            _categoryId == null || p.categoryId == _categoryId;
+        final matchesStatus = switch (_status) {
+          _StatusFilter.all => true,
+          _StatusFilter.inStock => !p.isLowStock && !p.isOutOfStock,
+          _StatusFilter.low => p.isLowStock,
+          _StatusFilter.out => p.isOutOfStock,
+        };
+        return matchesQuery && matchesCategory && matchesStatus;
+      }).toList()
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   }
 
@@ -174,7 +175,7 @@ class _ProductRow extends StatelessWidget {
                 children: [
                   Text(
                     product.name,
-                    maxLines: 1,
+                    maxLines: isMobile(context) ? 2 : 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
@@ -190,15 +191,19 @@ class _ProductRow extends StatelessWidget {
                     children: [
                       Text(
                         product.sku,
+                        maxLines: 1,
+                        softWrap: false,
                         style: TextStyle(color: AppColors.muted, fontSize: 12),
                       ),
                       CategoryChip(category: category),
                       if (isMobile(context))
                         Text(
                           money(product.salePrice),
+                          maxLines: 1,
+                          softWrap: false,
                           style: TextStyle(
                             color: AppColors.ink,
-                            fontSize: 12.5,
+                            fontSize: 13,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -307,8 +312,9 @@ void showProductDetail(
 ) {
   final category = store.categoryById(product.categoryId);
   final supplier = store.supplierById(product.supplierId);
-  final history =
-      store.recentMovements.where((m) => m.productId == product.id).take(5);
+  final history = store.recentMovements
+      .where((m) => m.productId == product.id)
+      .take(5);
   showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
