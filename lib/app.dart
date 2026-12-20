@@ -721,14 +721,14 @@ class _Sidebar extends StatelessWidget {
                     Row(
                       children: [
                         Icon(
-                          Icons.cloud_outlined,
+                          Icons.cloud_done_outlined,
                           color: Color(0xFF5EEAD4),
                           size: 19,
                         ),
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Supabase ready',
+                            'Live data connected',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -741,7 +741,7 @@ class _Sidebar extends StatelessWidget {
                     ),
                     SizedBox(height: 7),
                     Text(
-                      'Schema, RLS policies and seed SQL are in the supabase/ folder of the repo.',
+                      'Products, orders and stock updates save automatically.',
                       style: TextStyle(
                         color: Color(0xFFA9C4BA),
                         fontSize: 12.5,
