@@ -123,13 +123,18 @@ class _SupplierCard extends StatelessWidget {
                     children: [
                       Text(
                         supplier.name,
-                        style: const TextStyle(
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
+                          color: AppColors.ink,
                         ),
                       ),
                       Text(
                         supplier.city,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: AppColors.muted, fontSize: 13),
                       ),
                     ],
@@ -183,9 +188,12 @@ class _SupplierCard extends StatelessWidget {
                     children: [
                       Text(
                         '$count',
-                        style: const TextStyle(
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
+                          color: AppColors.ink,
                         ),
                       ),
                       Text(
@@ -201,9 +209,12 @@ class _SupplierCard extends StatelessWidget {
                     children: [
                       Text(
                         compactMoney(store.stockValueForSupplier(supplier.id)),
-                        style: const TextStyle(
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
+                          color: AppColors.ink,
                         ),
                       ),
                       Text(
@@ -228,7 +239,14 @@ class _SupplierCard extends StatelessWidget {
         children: [
           Icon(icon, size: 17, color: AppColors.muted),
           const SizedBox(width: 9),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 13.5))),
+          Expanded(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13.5, color: AppColors.ink),
+            ),
+          ),
         ],
       ),
     );

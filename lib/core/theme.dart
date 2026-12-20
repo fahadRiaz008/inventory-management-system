@@ -34,9 +34,38 @@ ThemeData buildAppTheme({bool dark = false}) {
     seedColor: AppColors.primary,
     brightness: dark ? Brightness.dark : Brightness.light,
   );
+  final inkStyle = TextStyle(color: AppColors.ink);
   return ThemeData(
     useMaterial3: true,
-    colorScheme: scheme,
+    colorScheme: scheme.copyWith(
+      surface: AppColors.surface,
+      onSurface: AppColors.ink,
+      surfaceContainerLowest: AppColors.surface,
+      surfaceContainerLow: AppColors.surface,
+      surfaceContainer: AppColors.surface,
+      surfaceContainerHigh: AppColors.surface,
+      surfaceContainerHighest: AppColors.surface,
+      onSurfaceVariant: AppColors.muted,
+      outlineVariant: AppColors.border,
+    ),
+    textTheme: TextTheme(
+      displayLarge: inkStyle,
+      displayMedium: inkStyle,
+      displaySmall: inkStyle,
+      headlineLarge: inkStyle,
+      headlineMedium: inkStyle,
+      headlineSmall: inkStyle,
+      titleLarge: inkStyle,
+      titleMedium: inkStyle,
+      titleSmall: inkStyle,
+      bodyLarge: inkStyle,
+      bodyMedium: inkStyle,
+      bodySmall: TextStyle(color: AppColors.muted),
+      labelLarge: inkStyle,
+      labelMedium: inkStyle,
+      labelSmall: TextStyle(color: AppColors.muted),
+    ),
+    iconTheme: IconThemeData(color: AppColors.muted),
     scaffoldBackgroundColor: AppColors.background,
     fontFamily: 'Roboto',
     cardTheme: CardThemeData(
@@ -101,7 +130,42 @@ ThemeData buildAppTheme({bool dark = false}) {
       ),
     ),
     dialogTheme: DialogThemeData(
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      titleTextStyle: TextStyle(
+        color: AppColors.ink,
+        fontSize: 19,
+        fontWeight: FontWeight.w800,
+      ),
+      contentTextStyle: TextStyle(color: AppColors.ink, fontSize: 14.5),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      textStyle: TextStyle(color: AppColors.ink, fontSize: 14),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+    menuTheme: MenuThemeData(
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(AppColors.surface),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: dark ? const Color(0xFF1E332B) : AppColors.sidebar,
+      contentTextStyle: const TextStyle(color: Colors.white, fontSize: 14),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+    dividerTheme: DividerThemeData(color: AppColors.border),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.ink,
+        selectedBackgroundColor: AppColors.primary,
+        selectedForegroundColor: Colors.white,
+        side: BorderSide(color: AppColors.border),
+      ),
     ),
   );
 }

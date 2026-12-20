@@ -465,7 +465,7 @@ class _DemoBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: const Color(0xFFFFFBEB),
+      color: AppColors.dark ? const Color(0xFF2A2113) : const Color(0xFFFFFBEB),
       padding: EdgeInsets.symmetric(
         horizontal: MediaQuery.sizeOf(context).width < 600 ? 16 : 24,
         vertical: 8,
@@ -484,7 +484,12 @@ class _DemoBanner extends StatelessWidget {
                   ? 'Demo mode — sample data'
                   : 'Demo mode — realistic sample data. Add Supabase keys with '
                       '--dart-define=SUPABASE_URL / SUPABASE_ANON_KEY to connect the live database.',
-              style: const TextStyle(fontSize: 12.5, color: Color(0xFF92400E)),
+              style: TextStyle(
+                fontSize: 12.5,
+                color: AppColors.dark
+                    ? const Color(0xFFFCD34D)
+                    : const Color(0xFF92400E),
+              ),
             ),
           ),
         ],

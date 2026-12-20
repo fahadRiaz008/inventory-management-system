@@ -46,4 +46,26 @@ void main() {
       }
     });
   }
+
+  testWidgets('dark mode cards render at 360px mobile width', (tester) async {
+    tester.view.physicalSize = const Size(360, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(InventoryApp(store: InventoryStore()));
+    await tester.pump(const Duration(milliseconds: 1200));
+    await tester.tap(find.byIcon(Icons.dark_mode_outlined));
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(tester.takeException(), isNull, reason: 'dark dashboard overflow');
+
+    for (final label in ['Products', 'Purchase', 'Sales', 'Reports']) {
+      await tester.tap(find.bySemanticsLabel('nav-$label'));
+      await tester.pump(const Duration(milliseconds: 900));
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: 'dark $label overflow at 360px',
+      );
+    }
+  });
 }

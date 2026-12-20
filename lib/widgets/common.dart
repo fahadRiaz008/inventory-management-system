@@ -126,7 +126,10 @@ class StatCard extends StatelessWidget {
     return HoverLift(
       glowColor: color,
       child: Card(
-        color: Color.alphaBlend(color.withValues(alpha: 0.055), Colors.white),
+        color: Color.alphaBlend(
+          color.withValues(alpha: AppColors.dark ? 0.16 : 0.055),
+          AppColors.surface,
+        ),
         child: Padding(
           padding: EdgeInsets.all(mobile ? 14 : 18),
           child: Column(
@@ -183,6 +186,8 @@ class StatCard extends StatelessWidget {
               else
                 Text(
                   value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: mobile ? 20 : 25,
                     fontWeight: FontWeight.w800,

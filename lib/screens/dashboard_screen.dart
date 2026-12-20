@@ -417,10 +417,17 @@ class _LowStockRow extends StatelessWidget {
               children: [
                 Text(
                   product.name,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
                 ),
                 Text(
                   '${product.sku} • reorder at ${product.reorderLevel}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: AppColors.muted, fontSize: 12),
                 ),
               ],
@@ -487,10 +494,17 @@ class MovementRow extends StatelessWidget {
               children: [
                 Text(
                   product?.name ?? 'Deleted product',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
                 ),
                 Text(
                   '${movement.type.label} • ${movement.reason} • ${dateTimeLabel(movement.createdAt)}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: AppColors.muted, fontSize: 12),
                 ),
               ],

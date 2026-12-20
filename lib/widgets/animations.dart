@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../core/theme.dart';
+
 /// Signature "Aurora Glass" motion system for this app.
 ///
 /// Every management system in the series gets its own living identity:
@@ -426,7 +428,7 @@ class AnimatedGradientBar extends StatelessWidget {
         return Container(
           height: height,
           decoration: BoxDecoration(
-            color: const Color(0xFFF4F6FB),
+            color: AppColors.ink.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(999),
           ),
           child: FractionallySizedBox(

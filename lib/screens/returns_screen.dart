@@ -494,10 +494,8 @@ class _ReturnCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Wrap(
-                spacing: 12,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
                     width: 44,
@@ -526,40 +524,65 @@ class _ReturnCard extends StatelessWidget {
                       size: 22,
                     ),
                   ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${r.number} · ${r.customerName}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Against ${r.salesOrderNumber} · '
+                          '${dateLabel(r.createdAt)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
                   Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        '${r.number} · ${r.customerName}',
+                        money(r.total),
+                        maxLines: 1,
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: 17,
                           fontWeight: FontWeight.w800,
                           color: AppColors.ink,
                         ),
                       ),
-                      Text(
-                        'Against ${r.salesOrderNumber} · '
-                        '${dateLabel(r.createdAt)}',
-                        style: TextStyle(color: AppColors.muted, fontSize: 13),
-                      ),
+                      const SizedBox(height: 6),
+                      _chip(r.status.label, _statusColor, pulse: r.isOpen),
                     ],
                   ),
-                  const SizedBox(width: 8),
-                  _chip(r.status.label, _statusColor, pulse: r.isOpen),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
                   _chip(r.reason.label, AppColors.accent),
                   _chip(
                     r.condition.label,
                     r.condition == ReturnCondition.resellable
                         ? AppColors.success
                         : AppColors.danger,
-                  ),
-                  Text(
-                    money(r.total),
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.ink,
-                    ),
                   ),
                 ],
               ),
@@ -592,7 +615,11 @@ class _ReturnCard extends StatelessWidget {
                       const SizedBox(width: 10),
                       Text(
                         money(item.lineTotal),
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.ink,
+                        ),
                       ),
                     ],
                   ),

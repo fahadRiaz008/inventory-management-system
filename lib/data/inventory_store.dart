@@ -25,14 +25,14 @@ class InventoryStore extends ChangeNotifier {
     List<SalesOrder>? salesOrders,
     List<Customer>? customers,
     List<SalesReturn>? returns,
-  }) : categories = categories ?? List.of(SeedData.categories),
-       suppliers = suppliers ?? List.of(SeedData.suppliers),
-       products = products ?? SeedData.products(),
-       movements = movements ?? SeedData.movements(),
-       purchaseOrders = purchaseOrders ?? SeedData.purchaseOrders(),
-       salesOrders = salesOrders ?? SeedData.salesOrders(),
-       customers = customers ?? List.of(SeedData.customers),
-       returns = returns ?? SeedData.returns();
+  })  : categories = categories ?? List.of(SeedData.categories),
+        suppliers = suppliers ?? List.of(SeedData.suppliers),
+        products = products ?? SeedData.products(),
+        movements = movements ?? SeedData.movements(),
+        purchaseOrders = purchaseOrders ?? SeedData.purchaseOrders(),
+        salesOrders = salesOrders ?? SeedData.salesOrders(),
+        customers = customers ?? List.of(SeedData.customers),
+        returns = returns ?? SeedData.returns();
 
   final List<Category> categories;
   final List<Supplier> suppliers;
@@ -81,23 +81,23 @@ class InventoryStore extends ChangeNotifier {
 
   // ---- lookups -----------------------------------------------------------
   Category categoryById(String id) => categories.firstWhere(
-    (c) => c.id == id,
-    orElse: () =>
-        const Category(id: '', name: 'Uncategorised', colorValue: 0xFF64748B),
-  );
+        (c) => c.id == id,
+        orElse: () => const Category(
+            id: '', name: 'Uncategorised', colorValue: 0xFF64748B),
+      );
 
   Supplier supplierById(String id) => suppliers.firstWhere(
-    (s) => s.id == id,
-    orElse: () => const Supplier(
-      id: '',
-      name: 'Unknown supplier',
-      contactPerson: '',
-      email: '',
-      phone: '',
-      city: '',
-      leadTimeDays: 0,
-    ),
-  );
+        (s) => s.id == id,
+        orElse: () => const Supplier(
+          id: '',
+          name: 'Unknown supplier',
+          contactPerson: '',
+          email: '',
+          phone: '',
+          city: '',
+          leadTimeDays: 0,
+        ),
+      );
 
   Product? productById(String id) {
     for (final product in products) {
@@ -135,10 +135,10 @@ class InventoryStore extends ChangeNotifier {
       .fold(0, (sum, p) => sum + p.stockValue);
 
   bool skuExists(String sku, {String? exceptProductId}) => products.any(
-    (p) =>
-        p.sku.toLowerCase() == sku.trim().toLowerCase() &&
-        p.id != exceptProductId,
-  );
+        (p) =>
+            p.sku.toLowerCase() == sku.trim().toLowerCase() &&
+            p.id != exceptProductId,
+      );
 
   // ---- products ----------------------------------------------------------
   Product addProduct({
@@ -553,29 +553,25 @@ class InventoryStore extends ChangeNotifier {
   /// Orders belonging to a customer: linked by id, with a name match as
   /// fallback so older orders placed before the Customers module (or as
   /// walk-ins under the same name) still count towards their history.
-  List<SalesOrder> salesOrdersForCustomer(Customer customer) =>
-      salesOrders
-          .where(
-            (o) =>
-                o.customerId == customer.id ||
-                (o.customerId == null &&
-                    o.customerName.toLowerCase() ==
-                        customer.name.toLowerCase()),
-          )
-          .toList()
-        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  List<SalesOrder> salesOrdersForCustomer(Customer customer) => salesOrders
+      .where(
+        (o) =>
+            o.customerId == customer.id ||
+            (o.customerId == null &&
+                o.customerName.toLowerCase() == customer.name.toLowerCase()),
+      )
+      .toList()
+    ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-  List<SalesReturn> returnsForCustomer(Customer customer) =>
-      returns
-          .where(
-            (r) =>
-                r.customerId == customer.id ||
-                (r.customerId == null &&
-                    r.customerName.toLowerCase() ==
-                        customer.name.toLowerCase()),
-          )
-          .toList()
-        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  List<SalesReturn> returnsForCustomer(Customer customer) => returns
+      .where(
+        (r) =>
+            r.customerId == customer.id ||
+            (r.customerId == null &&
+                r.customerName.toLowerCase() == customer.name.toLowerCase()),
+      )
+      .toList()
+    ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
   int orderCountForCustomer(Customer customer) =>
       salesOrdersForCustomer(customer)
@@ -649,9 +645,8 @@ class InventoryStore extends ChangeNotifier {
   }
 
   // ---- returns -----------------------------------------------------------
-  List<SalesReturn> get openReturns =>
-      returns.where((r) => r.isOpen).toList()
-        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  List<SalesReturn> get openReturns => returns.where((r) => r.isOpen).toList()
+    ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
   /// Value of every return that was not rejected.
   double get returnsValue => returns
@@ -665,15 +660,14 @@ class InventoryStore extends ChangeNotifier {
       .fold(0, (sum, r) => sum + r.total);
 
   /// Orders a return can still be raised against.
-  List<SalesOrder> get returnableOrders =>
-      salesOrders
-          .where(
-            (o) =>
-                o.status == SalesOrderStatus.shipped ||
-                o.status == SalesOrderStatus.delivered,
-          )
-          .toList()
-        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  List<SalesOrder> get returnableOrders => salesOrders
+      .where(
+        (o) =>
+            o.status == SalesOrderStatus.shipped ||
+            o.status == SalesOrderStatus.delivered,
+      )
+      .toList()
+    ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
   /// Units of [productId] on [order] that can still come back: what was
   /// sold minus everything already claimed by earlier returns (rejected
@@ -718,8 +712,7 @@ class InventoryStore extends ChangeNotifier {
         order.status != SalesOrderStatus.delivered) {
       return (
         salesReturn: null,
-        error:
-            '${order.number} has not shipped yet — only shipped or '
+        error: '${order.number} has not shipped yet — only shipped or '
             'delivered orders can be returned.',
       );
     }
@@ -739,9 +732,8 @@ class InventoryStore extends ChangeNotifier {
     }
     final lines = <ReturnItem>[];
     for (final entry in wanted.entries) {
-      final orderLine = order.items
-          .where((item) => item.productId == entry.key)
-          .firstOrNull;
+      final orderLine =
+          order.items.where((item) => item.productId == entry.key).firstOrNull;
       if (orderLine == null) {
         return (
           salesReturn: null,
@@ -753,8 +745,7 @@ class InventoryStore extends ChangeNotifier {
         final productName = productById(entry.key)?.name ?? 'that product';
         return (
           salesReturn: null,
-          error:
-              'Only $returnable of $productName can still be returned '
+          error: 'Only $returnable of $productName can still be returned '
               'from ${order.number} — cannot return ${entry.value}.',
         );
       }
@@ -828,8 +819,7 @@ class InventoryStore extends ChangeNotifier {
             productId: product.id,
             type: MovementType.stockIn,
             quantity: entry.value,
-            reason:
-                'Return ${salesReturn.number} restocked '
+            reason: 'Return ${salesReturn.number} restocked '
                 '(${salesReturn.salesOrderNumber})',
             createdAt: DateTime.now(),
           ),

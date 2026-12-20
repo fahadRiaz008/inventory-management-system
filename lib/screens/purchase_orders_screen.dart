@@ -291,10 +291,8 @@ class _OrderCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Wrap(
-                spacing: 12,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
                     width: 44,
@@ -323,42 +321,58 @@ class _OrderCard extends StatelessWidget {
                       size: 22,
                     ),
                   ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${order.number} · ${supplier.name}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Placed ${dateLabel(order.createdAt)} · '
+                          '${order.status == PurchaseOrderStatus.received && order.receivedAt != null ? 'received ${dateLabel(order.receivedAt!)}' : 'expected ${dateLabel(order.expectedAt)}'}'
+                          '${order.isOverdue ? ' · overdue' : ''}',
+                          style: TextStyle(
+                            color: order.isOverdue
+                                ? AppColors.danger
+                                : AppColors.muted,
+                            fontSize: 13,
+                            fontWeight: order.isOverdue
+                                ? FontWeight.w700
+                                : FontWeight.normal,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
                   Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        '${order.number} · ${supplier.name}',
+                        money(order.total),
+                        maxLines: 1,
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: 17,
                           fontWeight: FontWeight.w800,
                           color: AppColors.ink,
                         ),
                       ),
-                      Text(
-                        'Placed ${dateLabel(order.createdAt)} · '
-                        '${order.status == PurchaseOrderStatus.received && order.receivedAt != null ? 'received ${dateLabel(order.receivedAt!)}' : 'expected ${dateLabel(order.expectedAt)}'}'
-                        '${order.isOverdue ? ' · overdue' : ''}',
-                        style: TextStyle(
-                          color: order.isOverdue
-                              ? AppColors.danger
-                              : AppColors.muted,
-                          fontSize: 13,
-                          fontWeight: order.isOverdue
-                              ? FontWeight.w700
-                              : FontWeight.normal,
-                        ),
+                      const SizedBox(height: 6),
+                      _StatusChip(
+                        label: order.status.label,
+                        color: _statusColor,
                       ),
                     ],
-                  ),
-                  const SizedBox(width: 8),
-                  _StatusChip(label: order.status.label, color: _statusColor),
-                  Text(
-                    money(order.total),
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.ink,
-                    ),
                   ),
                 ],
               ),
@@ -391,7 +405,11 @@ class _OrderCard extends StatelessWidget {
                       const SizedBox(width: 10),
                       Text(
                         money(item.lineTotal),
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.ink,
+                        ),
                       ),
                     ],
                   ),

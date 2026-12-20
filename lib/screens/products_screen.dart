@@ -174,9 +174,12 @@ class _ProductRow extends StatelessWidget {
                 children: [
                   Text(
                     product.name,
-                    style: const TextStyle(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 15,
+                      color: AppColors.ink,
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -190,6 +193,15 @@ class _ProductRow extends StatelessWidget {
                         style: TextStyle(color: AppColors.muted, fontSize: 12),
                       ),
                       CategoryChip(category: category),
+                      if (isMobile(context))
+                        Text(
+                          money(product.salePrice),
+                          style: TextStyle(
+                            color: AppColors.ink,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       if (!isMobile(context))
                         Text(
                           supplier.name,
@@ -203,34 +215,44 @@ class _ProductRow extends StatelessWidget {
                 ],
               ),
             ),
-            Expanded(
-              flex: 2,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    money(product.salePrice),
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  if (!isMobile(context))
+            if (!isMobile(context))
+              Expanded(
+                flex: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      money(product.salePrice),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.ink,
+                      ),
+                    ),
                     Text(
                       'cost ${money(product.costPrice)} • ${product.marginPercent.toStringAsFixed(0)}% margin',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: AppColors.muted, fontSize: 12),
                     ),
-                ],
+                  ],
+                ),
               ),
-            ),
             SizedBox(width: isMobile(context) ? 10 : 18),
             SizedBox(
-              width: isMobile(context) ? 92 : 120,
+              width: isMobile(context) ? 86 : 120,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
                     '${product.stock} ${product.unit}',
-                    style: const TextStyle(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 15,
+                      color: AppColors.ink,
                     ),
                   ),
                   const SizedBox(height: 4),

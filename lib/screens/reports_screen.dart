@@ -131,8 +131,11 @@ class ReportsScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   topProducts[i].name,
-                                  style: const TextStyle(
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
                                     fontWeight: FontWeight.w700,
+                                    color: AppColors.ink,
                                   ),
                                 ),
                                 Text(
@@ -147,7 +150,11 @@ class ReportsScreen extends StatelessWidget {
                           ),
                           Text(
                             money(topProducts[i].stockValue),
-                            style: const TextStyle(fontWeight: FontWeight.w800),
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.ink,
+                            ),
                           ),
                         ],
                       ),
@@ -176,11 +183,16 @@ class ReportsScreen extends StatelessWidget {
           subtitle:
               'Products at or below their reorder level, with suggested order quantities',
           child: reorder.isEmpty
-              ? const Row(
+              ? Row(
                   children: [
-                    Icon(Icons.check_circle_outline, color: AppColors.success),
+                    const Icon(Icons.check_circle_outline,
+                        color: AppColors.success),
                     SizedBox(width: 10),
-                    Text('Nothing to reorder — stock levels look healthy.'),
+                    Expanded(
+                      child: Text(
+                        'Nothing to reorder — stock levels look healthy.',
+                      ),
+                    ),
                   ],
                 )
               : Column(
@@ -197,13 +209,18 @@ class ReportsScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     product.name,
-                                    style: const TextStyle(
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
                                       fontWeight: FontWeight.w700,
+                                      color: AppColors.ink,
                                     ),
                                   ),
                                   Text(
                                     '${product.sku} • ${store.supplierById(product.supplierId).name} • '
                                     '${store.supplierById(product.supplierId).leadTimeDays}-day lead time',
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       color: AppColors.muted,
                                       fontSize: 12,
@@ -212,8 +229,9 @@ class ReportsScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
+                            const SizedBox(width: 10),
                             SizedBox(
-                              width: 130,
+                              width: isMobile(context) ? 72 : 130,
                               child: Text(
                                 '${product.stock} / ${product.reorderLevel} ${product.unit}',
                                 textAlign: TextAlign.end,
@@ -225,15 +243,18 @@ class ReportsScreen extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 18),
+                            SizedBox(width: isMobile(context) ? 10 : 18),
                             SizedBox(
-                              width: 170,
+                              width: isMobile(context) ? 96 : 170,
                               child: Text(
                                 'Order ${(product.reorderLevel * 2 - product.stock).clamp(1, 100000)} ${product.unit} '
                                 '(${money((product.reorderLevel * 2 - product.stock).clamp(1, 100000) * product.costPrice)})',
                                 textAlign: TextAlign.end,
-                                style: const TextStyle(
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
                                   fontWeight: FontWeight.w700,
+                                  color: AppColors.ink,
                                 ),
                               ),
                             ),
@@ -276,9 +297,10 @@ class ReportsScreen extends StatelessWidget {
                 child: SingleChildScrollView(
                   child: SelectableText(
                     csv,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'monospace',
                       fontSize: 12,
+                      color: AppColors.ink,
                     ),
                   ),
                 ),
@@ -339,7 +361,12 @@ class _CategoryReportRow extends StatelessWidget {
             children: [
               Text(
                 category.name,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.ink,
+                ),
               ),
               Text(
                 '${products.length} products • $units units',
@@ -364,7 +391,11 @@ class _CategoryReportRow extends StatelessWidget {
           children: [
             Text(
               money(value),
-              style: const TextStyle(fontWeight: FontWeight.w800),
+              maxLines: 1,
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                color: AppColors.ink,
+              ),
             ),
             Text(
               '${(share * 100).toStringAsFixed(1)}%',

@@ -393,7 +393,7 @@ class _CustomerCard extends StatelessWidget {
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13.5),
+              style: TextStyle(fontSize: 13.5, color: AppColors.ink),
             ),
           ),
         ],
