@@ -8,7 +8,7 @@ when keys are provided.
 ## Live demo
 
 GitHub Pages (once enabled — see setup below):
-https://fahadriaz008.github.io/inventory-management-system/
+https://fahad-inventory.web.app
 
 ## Features
 
@@ -116,7 +116,7 @@ setup:
 2. Go to **Settings → Pages** and set **Source** to **GitHub Actions**.
 3. Push to `main` (or run the workflow manually from the **Actions** tab).
 4. The app goes live at
-   https://fahadriaz008.github.io/inventory-management-system/
+   https://fahad-inventory.web.app
 
 ## Project structure
 
