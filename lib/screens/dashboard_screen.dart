@@ -585,14 +585,14 @@ class _Shelf extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: Colors.white.withValues(alpha: 0.75),
-            fontSize: 9.5,
+            fontSize: 8.5,
             fontWeight: FontWeight.w800,
-            letterSpacing: 1.1,
+            letterSpacing: 0.4,
           ),
         ),
         const SizedBox(height: 8),
         SizedBox(
-          height: 52,
+          height: 48,
           child: Align(
             alignment: Alignment.bottomLeft,
             child: Wrap(
@@ -604,8 +604,8 @@ class _Shelf extends StatelessWidget {
                     delay: delay + Duration(milliseconds: 70 * b),
                     offset: const Offset(0, 10),
                     child: Container(
-                      width: 20,
-                      height: 22,
+                      width: 17,
+                      height: 19,
                       decoration: BoxDecoration(
                         color: b.isEven
                             ? color
@@ -630,8 +630,8 @@ class _Shelf extends StatelessWidget {
                   ),
                 if (fill < 0.45)
                   Container(
-                    width: 20,
-                    height: 22,
+                    width: 17,
+                    height: 19,
                     decoration: BoxDecoration(
                       border: Border.all(
                         color: const Color(0xFFE8A33D),
