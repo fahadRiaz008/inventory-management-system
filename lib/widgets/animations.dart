@@ -481,3 +481,248 @@ class AnimatedCount extends StatelessWidget {
     );
   }
 }
+
+/// Animated two-series area chart (Claude-onboard idea, 2026-12-21):
+/// lines draw left-to-right, gradient fill fades in, end dots pop.
+class AnimatedFlowChart extends StatelessWidget {
+  const AnimatedFlowChart({
+    super.key,
+    required this.inValues,
+    required this.outValues,
+    required this.labels,
+    this.height = 190,
+  });
+  final List<double> inValues;
+  final List<double> outValues;
+  final List<String> labels;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        RepaintBoundary(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 1100),
+            curve: Curves.easeInOutCubic,
+            builder: (context, t, _) => CustomPaint(
+              size: Size(double.infinity, height),
+              painter: _FlowPainter(
+                inValues: inValues,
+                outValues: outValues,
+                progress: t,
+                grid: AppColors.ink.withValues(alpha: 0.07),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (var i = 0; i < labels.length; i += 2)
+              Text(labels[i],
+                  style: TextStyle(color: AppColors.muted, fontSize: 11)),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _FlowPainter extends CustomPainter {
+  _FlowPainter({
+    required this.inValues,
+    required this.outValues,
+    required this.progress,
+    required this.grid,
+  });
+  final List<double> inValues;
+  final List<double> outValues;
+  final double progress;
+  final Color grid;
+
+  Path _path(List<double> v, Size s, double maxV) {
+    final p = Path();
+    for (var i = 0; i < v.length; i++) {
+      final x = v.length == 1 ? s.width / 2 : s.width * i / (v.length - 1);
+      final y = s.height - 14 - (s.height - 34) * (v[i] / maxV);
+      if (i == 0) {
+        p.moveTo(x, y);
+      } else {
+        final px = s.width * (i - 1) / (v.length - 1);
+        final py = s.height - 14 - (s.height - 34) * (v[i - 1] / maxV);
+        p.cubicTo((px + x) / 2, py, (px + x) / 2, y, x, y);
+      }
+    }
+    return p;
+  }
+
+  void _draw(Canvas c, Size s, List<double> v, double maxV, Color color) {
+    if (v.isEmpty) return;
+    final path = _path(v, s, maxV);
+    final fill = Path.from(path)
+      ..lineTo(s.width, s.height)
+      ..lineTo(0, s.height)
+      ..close();
+    c.drawPath(
+      fill,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            color.withValues(alpha: 0.28 * progress),
+            color.withValues(alpha: 0.02),
+          ],
+        ).createShader(Offset.zero & s),
+    );
+    for (final m in path.computeMetrics()) {
+      c.drawPath(
+        m.extractPath(0, m.length * progress),
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+    // End dot pops in when the line arrives.
+    if (progress > 0.92) {
+      final lastY = s.height - 14 - (s.height - 34) * (v.last / maxV);
+      final r = 5.5 * ((progress - 0.92) / 0.08);
+      c.drawCircle(Offset(s.width - 2, lastY), r + 4,
+          Paint()..color = color.withValues(alpha: 0.25));
+      c.drawCircle(Offset(s.width - 2, lastY), r, Paint()..color = color);
+    }
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final gridPaint = Paint()
+      ..color = grid
+      ..strokeWidth = 1;
+    for (var i = 1; i <= 3; i++) {
+      final y = size.height * i / 4;
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    }
+    final maxV = math.max(
+      1.0,
+      [...inValues, ...outValues].fold<double>(0, math.max),
+    );
+    _draw(canvas, size, outValues, maxV, AppColors.warning);
+    _draw(canvas, size, inValues, maxV, AppColors.success);
+  }
+
+  @override
+  bool shouldRepaint(_FlowPainter old) => old.progress != progress;
+}
+
+/// Animated donut that sweeps in (reports category share).
+class AnimatedDonut extends StatelessWidget {
+  const AnimatedDonut({
+    super.key,
+    required this.values,
+    required this.colors,
+    required this.centerLabel,
+    required this.centerValue,
+    this.size = 170,
+  });
+  final List<double> values;
+  final List<Color> colors;
+  final String centerLabel;
+  final String centerValue;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 1000),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, _) => SizedBox(
+        width: size,
+        height: size,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            CustomPaint(
+              size: Size(size, size),
+              painter: _DonutPainter(
+                values: values,
+                colors: colors,
+                progress: t,
+                track: AppColors.ink.withValues(alpha: 0.07),
+              ),
+            ),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(centerValue,
+                    style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.ink)),
+                Text(centerLabel,
+                    style: TextStyle(color: AppColors.muted, fontSize: 11)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DonutPainter extends CustomPainter {
+  _DonutPainter({
+    required this.values,
+    required this.colors,
+    required this.progress,
+    required this.track,
+  });
+  final List<double> values;
+  final List<Color> colors;
+  final double progress;
+  final Color track;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final stroke = size.width * 0.13;
+    canvas.drawArc(
+      rect.deflate(stroke / 2),
+      0,
+      math.pi * 2,
+      false,
+      Paint()
+        ..color = track
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke,
+    );
+    final total = values.fold<double>(0, (a, b) => a + b);
+    if (total <= 0) return;
+    var start = -math.pi / 2;
+    for (var i = 0; i < values.length; i++) {
+      final sweep = math.pi * 2 * (values[i] / total) * progress;
+      if (sweep > 0.02) {
+        canvas.drawArc(
+          rect.deflate(stroke / 2),
+          start,
+          math.max(0, sweep - 0.03),
+          false,
+          Paint()
+            ..color = colors[i % colors.length]
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = stroke
+            ..strokeCap = StrokeCap.round,
+        );
+      }
+      start += math.pi * 2 * (values[i] / total) * progress;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DonutPainter old) => old.progress != progress;
+}

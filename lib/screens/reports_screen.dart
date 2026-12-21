@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
 import '../data/inventory_store.dart';
+import '../widgets/animations.dart';
 import '../widgets/common.dart';
 
 class ReportsScreen extends StatelessWidget {
@@ -92,6 +93,21 @@ class ReportsScreen extends StatelessWidget {
               subtitle: 'Units, cost value and share of inventory',
               child: Column(
                 children: [
+                  Center(
+                    child: AnimatedDonut(
+                      values: [
+                        for (final c in store.categories)
+                          store.valueByCategory[c] ?? 0,
+                      ],
+                      colors: [
+                        for (final c in store.categories)
+                          Color(c.colorValue),
+                      ],
+                      centerValue: compactMoney(store.stockValue),
+                      centerLabel: 'stock value',
+                    ),
+                  ),
+                  const SizedBox(height: 18),
                   for (final category in store.categories) ...[
                     _CategoryReportRow(store: store, categoryId: category.id),
                     if (category != store.categories.last)

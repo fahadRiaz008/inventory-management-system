@@ -111,6 +111,8 @@ class DashboardScreen extends StatelessWidget {
           },
         ),
         const SizedBox(height: 20),
+        ScrollReveal(child: _StockFlowCard(store: store)),
+        const SizedBox(height: 20),
         LayoutBuilder(
           builder: (context, constraints) {
             final chart = SectionCard(
@@ -190,6 +192,92 @@ class DashboardScreen extends StatelessWidget {
                       ),
                   ],
                 ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Stock in vs out over the last 14 days — animated draw-on graph
+/// (Claude-onboard suggestion applied 2026-12-21).
+class _StockFlowCard extends StatelessWidget {
+  const _StockFlowCard({required this.store});
+  final InventoryStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final today = DateTime.now();
+    final days = List.generate(
+      14,
+      (i) => DateTime(today.year, today.month, today.day - (13 - i)),
+    );
+    final inV = List<double>.filled(14, 0);
+    final outV = List<double>.filled(14, 0);
+    for (final m in store.movements) {
+      final d = DateTime(m.createdAt.year, m.createdAt.month, m.createdAt.day);
+      final idx = days.indexWhere((x) => x == d);
+      if (idx < 0) continue;
+      if (m.quantity > 0) {
+        inV[idx] += m.quantity;
+      } else {
+        outV[idx] += -m.quantity;
+      }
+    }
+    final totalIn = inV.fold<double>(0, (a, b) => a + b);
+    final totalOut = outV.fold<double>(0, (a, b) => a + b);
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    return SectionCard(
+      title: 'Stock flow — last 14 days',
+      subtitle: 'Stock in vs stock out, day by day',
+      trailing: Wrap(
+        spacing: 14,
+        children: [
+          _LegendDot(
+            color: AppColors.success,
+            label: 'In +${totalIn.round()}',
+          ),
+          _LegendDot(
+            color: AppColors.warning,
+            label: 'Out −${totalOut.round()}',
+          ),
+        ],
+      ),
+      child: AnimatedFlowChart(
+        inValues: inV,
+        outValues: outV,
+        labels: [for (final d in days) '${d.day} ${months[d.month - 1]}'],
+        height: isMobile(context) ? 150 : 190,
+      ),
+    );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  const _LegendDot({required this.color, required this.label});
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: TextStyle(
+            color: AppColors.ink,
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+          ),
         ),
       ],
     );
@@ -366,8 +454,12 @@ class _CategoryBars extends StatelessWidget {
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
-                    Text(
-                      compactMoney(entries[i].value),
+                    AnimatedCount(
+                      value: store.stockValue <= 0
+                          ? 0
+                          : entries[i].value / store.stockValue * 100,
+                      format: (v) =>
+                          '${compactMoney(entries[i].value)} • ${v.round()}%',
                       style: TextStyle(
                         color: AppColors.muted,
                         fontWeight: FontWeight.w600,
@@ -401,9 +493,15 @@ class _LowStockRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final category = store.categoryById(product.categoryId);
+    final level = product.reorderLevel <= 0
+        ? 0.0
+        : (product.stock / product.reorderLevel).clamp(0.0, 1.0);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
         children: [
           AvatarBadge(
             name: product.name,
@@ -447,6 +545,19 @@ class _LowStockRow extends StatelessWidget {
               ),
               StatusPill(product: product),
             ],
+          ),
+          ],
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.only(left: 52),
+            child: AnimatedGradientBar(
+              value: level,
+              height: 7,
+              color: product.isOutOfStock
+                  ? AppColors.danger
+                  : AppColors.warning,
+            ),
           ),
         ],
       ),
