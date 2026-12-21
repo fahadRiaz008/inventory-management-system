@@ -206,7 +206,15 @@ class _StockFlowCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final today = DateTime.now();
+    var today = DateTime.now();
+    // If no movement falls in the last 14 days (older/demo data), anchor
+    // the window on the latest movement so the graph never looks dead.
+    final hasRecent = store.movements.any(
+      (m) => today.difference(m.createdAt).inDays < 14,
+    );
+    if (!hasRecent && store.movements.isNotEmpty) {
+      today = store.recentMovements.first.createdAt;
+    }
     final days = List.generate(
       14,
       (i) => DateTime(today.year, today.month, today.day - (13 - i)),
