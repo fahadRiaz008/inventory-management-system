@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
 import '../data/inventory_store.dart';
+import '../widgets/animations.dart';
 import '../widgets/common.dart';
 
 /// One place for everything that needs attention: out-of-stock and
@@ -55,6 +56,7 @@ class AlertsScreen extends StatelessWidget {
                     color: AppColors.danger,
                     title: p.name,
                     detail: '${p.sku} · reorder at ${p.reorderLevel} ${p.unit}',
+                    level: 0.04,
                     actionLabel: 'Order',
                     onTap: () => onNavigate(4),
                   ),
@@ -76,6 +78,9 @@ class AlertsScreen extends StatelessWidget {
                     title: p.name,
                     detail:
                         '${p.stock} ${p.unit} left · reorder at ${p.reorderLevel}',
+                    level: p.reorderLevel <= 0
+                        ? 0
+                        : (p.stock / p.reorderLevel).clamp(0.0, 1.0),
                     actionLabel: 'Order',
                     onTap: () => onNavigate(4),
                   ),
@@ -137,6 +142,7 @@ class _AlertRow extends StatelessWidget {
     required this.detail,
     required this.actionLabel,
     required this.onTap,
+    this.level = 0.5,
   });
 
   final IconData icon;
@@ -145,6 +151,7 @@ class _AlertRow extends StatelessWidget {
   final String detail;
   final String actionLabel;
   final VoidCallback onTap;
+  final double level;
 
   @override
   Widget build(BuildContext context) {
@@ -181,6 +188,8 @@ class _AlertRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: AppColors.muted, fontSize: 12.5),
                 ),
+                const SizedBox(height: 8),
+                AnimatedGradientBar(height: 7, value: level, color: color),
               ],
             ),
           ),

@@ -402,9 +402,10 @@ class _AuroraOrbsState extends State<AuroraOrbs>
   }
 }
 
-/// Progress bar that animates to its value with a gradient fill and a
-/// soft shine, instead of snapping instantly.
-class AnimatedGradientBar extends StatelessWidget {
+/// Living progress bar: grows in with a stagger, then a soft shine
+/// keeps travelling along it so every bar on every screen feels alive
+/// (Fahad, 2026-12-21: "bars ko animate krny ka kh rha tha sb screens pr").
+class AnimatedGradientBar extends StatefulWidget {
   const AnimatedGradientBar({
     super.key,
     required this.value,
@@ -419,14 +420,36 @@ class AnimatedGradientBar extends StatelessWidget {
   final Duration delay;
 
   @override
+  State<AnimatedGradientBar> createState() => _AnimatedGradientBarState();
+}
+
+class _AnimatedGradientBarState extends State<AnimatedGradientBar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _shine = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _shine.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: value.clamp(0.0, 1.0)),
-      duration: const Duration(milliseconds: 950),
-      curve: Curves.easeOutCubic,
+      tween: Tween(begin: 0, end: widget.value.clamp(0.0, 1.0)),
+      duration: const Duration(milliseconds: 1100) + widget.delay,
+      curve: Interval(
+        widget.delay.inMilliseconds /
+            (1100 + widget.delay.inMilliseconds),
+        1,
+        curve: Curves.easeOutCubic,
+      ),
       builder: (context, animated, _) {
         return Container(
-          height: height,
+          height: widget.height,
           decoration: BoxDecoration(
             color: AppColors.ink.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(999),
@@ -434,20 +457,34 @@ class AnimatedGradientBar extends StatelessWidget {
           child: FractionallySizedBox(
             alignment: Alignment.centerLeft,
             widthFactor: animated,
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [color.withValues(alpha: 0.72), color],
-                ),
-                borderRadius: BorderRadius.circular(999),
-                boxShadow: [
-                  BoxShadow(
-                    color: color.withValues(alpha: 0.35),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
+            child: AnimatedBuilder(
+              animation: _shine,
+              builder: (context, _) {
+                final t = _shine.value;
+                return Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment(-1.6 + 3.2 * t, 0),
+                      end: Alignment(-0.6 + 3.2 * t, 0),
+                      colors: [
+                        widget.color.withValues(alpha: 0.72),
+                        widget.color,
+                        Colors.white.withValues(alpha: 0.55),
+                        widget.color,
+                      ],
+                      stops: const [0, 0.45, 0.62, 1],
+                    ),
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: [
+                      BoxShadow(
+                        color: widget.color.withValues(alpha: 0.35),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             ),
           ),
         );

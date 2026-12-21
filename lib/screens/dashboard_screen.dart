@@ -495,6 +495,7 @@ class _CategoryBars extends StatelessWidget {
                   child: AnimatedGradientBar(
                     value: entries[i].value / maxValue,
                     color: Color(entries[i].key.colorValue),
+                    delay: Duration(milliseconds: 110 * i),
                   ),
                 ),
               ],

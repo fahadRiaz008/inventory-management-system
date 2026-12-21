@@ -391,14 +391,10 @@ class _CategoryReportRow extends StatelessWidget {
                 style: TextStyle(color: AppColors.muted, fontSize: 12),
               ),
               const SizedBox(height: 7),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: share,
-                  minHeight: 8,
-                  backgroundColor: AppColors.background,
-                  color: Color(category.colorValue),
-                ),
+              AnimatedGradientBar(
+                height: 9,
+                value: share,
+                color: Color(category.colorValue),
               ),
             ],
           ),
