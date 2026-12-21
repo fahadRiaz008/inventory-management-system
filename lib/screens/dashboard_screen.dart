@@ -206,14 +206,27 @@ class _StockFlowCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Events: stock movements when present, otherwise orders (purchase
+    // received = in, sales shipped/created = out) so the graph always
+    // shows real flow even before any movement is recorded.
+    final events = <(DateTime, double)>[
+      if (store.movements.isNotEmpty)
+        for (final m in store.movements) (m.createdAt, m.quantity.toDouble())
+      else ...[
+        for (final o in store.purchaseOrders)
+          (o.receivedAt ?? o.createdAt, o.totalUnits.toDouble()),
+        for (final o in store.salesOrders)
+          (o.shippedAt ?? o.createdAt, -o.totalUnits.toDouble()),
+      ],
+    ];
     var today = DateTime.now();
-    // If no movement falls in the last 14 days (older/demo data), anchor
-    // the window on the latest movement so the graph never looks dead.
-    final hasRecent = store.movements.any(
-      (m) => today.difference(m.createdAt).inDays < 14,
+    // If nothing falls in the last 14 days (older/demo data), anchor the
+    // window on the latest event so the graph never looks dead.
+    final hasRecent = events.any(
+      (e) => today.difference(e.$1).inDays < 14,
     );
-    if (!hasRecent && store.movements.isNotEmpty) {
-      today = store.recentMovements.first.createdAt;
+    if (!hasRecent && events.isNotEmpty) {
+      today = events.map((e) => e.$1).reduce((a, b) => a.isAfter(b) ? a : b);
     }
     final days = List.generate(
       14,
@@ -221,14 +234,14 @@ class _StockFlowCard extends StatelessWidget {
     );
     final inV = List<double>.filled(14, 0);
     final outV = List<double>.filled(14, 0);
-    for (final m in store.movements) {
-      final d = DateTime(m.createdAt.year, m.createdAt.month, m.createdAt.day);
+    for (final e in events) {
+      final d = DateTime(e.$1.year, e.$1.month, e.$1.day);
       final idx = days.indexWhere((x) => x == d);
       if (idx < 0) continue;
-      if (m.quantity > 0) {
-        inV[idx] += m.quantity;
+      if (e.$2 > 0) {
+        inV[idx] += e.$2;
       } else {
-        outV[idx] += -m.quantity;
+        outV[idx] += -e.$2;
       }
     }
     final totalIn = inV.fold<double>(0, (a, b) => a + b);
