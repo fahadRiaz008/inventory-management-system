@@ -246,8 +246,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                                         int.tryParse(lines[i].qty.text.trim()) ??
                                             0;
                                     if (product == null) return null;
-                                    return '${money(product.costPrice)} × $qty = '
-                                        '${money(product.costPrice * qty)}';
+                                    return '= ${money(product.costPrice * qty)}';
                                   }(),
                                 ),
                                 onChanged: (_) => setLocal(() {}),
