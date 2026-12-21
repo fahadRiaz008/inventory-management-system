@@ -136,92 +136,196 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
     final store = widget.store;
     if (store.suppliers.isEmpty || store.products.isEmpty) return;
     var supplierId = store.suppliers.first.id;
-    var productId = store.products
-        .firstWhere(
-          (p) => p.supplierId == supplierId,
-          orElse: () => store.products.first,
-        )
-        .id;
-    final quantity = TextEditingController(text: '50');
+    List<Product> supplierProducts() {
+      final list =
+          store.products.where((p) => p.supplierId == supplierId).toList();
+      return list.isEmpty ? store.products : list;
+    }
+
+    // Each line: one product + its quantity. Add as many as needed.
+    final lines = <({String productId, TextEditingController qty})>[
+      (
+        productId: supplierProducts().first.id,
+        qty: TextEditingController(text: '50'),
+      ),
+    ];
     final formKey = GlobalKey<FormState>();
 
     final created = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setLocal) {
-          final supplierProducts =
-              store.products.where((p) => p.supplierId == supplierId).toList();
-          final product = store.productById(productId) ?? store.products.first;
-          final qty = int.tryParse(quantity.text.trim()) ?? 0;
+          final products = supplierProducts();
+          var grandTotal = 0.0;
+          for (final line in lines) {
+            final product = store.productById(line.productId);
+            final qty = int.tryParse(line.qty.text.trim()) ?? 0;
+            if (product != null) grandTotal += product.costPrice * qty;
+          }
           return AlertDialog(
             title: const Text('New purchase order'),
             content: SizedBox(
-              width: 420,
+              width: 460,
               child: Form(
                 key: formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    DropdownButtonFormField<String>(
-                      isExpanded: true,
-                      initialValue: supplierId,
-                      decoration: const InputDecoration(labelText: 'Supplier'),
-                      items: [
-                        for (final s in store.suppliers)
-                          DropdownMenuItem(value: s.id, child: Text(s.name)),
-                      ],
-                      onChanged: (value) {
-                        if (value == null) return;
-                        setLocal(() {
-                          supplierId = value;
-                          final first = store.products.where(
-                            (p) => p.supplierId == supplierId,
-                          );
-                          if (first.isNotEmpty) productId = first.first.id;
-                        });
-                      },
-                    ),
-                    const SizedBox(height: 14),
-                    DropdownButtonFormField<String>(
-                      isExpanded: true,
-                      initialValue: productId,
-                      decoration: const InputDecoration(labelText: 'Product'),
-                      items: [
-                        for (final p in supplierProducts.isEmpty
-                            ? store.products
-                            : supplierProducts)
-                          DropdownMenuItem(
-                            value: p.id,
-                            child: Text(
-                              '${p.name} · stock ${p.stock} ${p.unit}',
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                      ],
-                      onChanged: (value) =>
-                          setLocal(() => productId = value ?? productId),
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: quantity,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      decoration: InputDecoration(
-                        labelText: 'Quantity (${product.unit})',
-                        helperText: 'Unit cost ${money(product.costPrice)} · '
-                            'total ${money(product.costPrice * qty)} · '
-                            'expected in ${store.supplierById(supplierId).leadTimeDays} days',
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      DropdownButtonFormField<String>(
+                        isExpanded: true,
+                        initialValue: supplierId,
+                        decoration:
+                            const InputDecoration(labelText: 'Supplier'),
+                        items: [
+                          for (final s in store.suppliers)
+                            DropdownMenuItem(value: s.id, child: Text(s.name)),
+                        ],
+                        onChanged: (value) {
+                          if (value == null) return;
+                          setLocal(() {
+                            supplierId = value;
+                            final first = supplierProducts().first.id;
+                            for (var i = 0; i < lines.length; i++) {
+                              if (!supplierProducts()
+                                  .any((p) => p.id == lines[i].productId)) {
+                                lines[i] =
+                                    (productId: first, qty: lines[i].qty);
+                              }
+                            }
+                          });
+                        },
                       ),
-                      onChanged: (_) => setLocal(() {}),
-                      validator: (value) {
-                        final parsed = int.tryParse(value?.trim() ?? '');
-                        return parsed == null || parsed <= 0
-                            ? 'Enter a quantity above zero'
-                            : null;
-                      },
-                    ),
-                  ],
+                      const SizedBox(height: 16),
+                      for (var i = 0; i < lines.length; i++) ...[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: DropdownButtonFormField<String>(
+                                isExpanded: true,
+                                initialValue: lines[i].productId,
+                                decoration: InputDecoration(
+                                  labelText: 'Product ${i + 1}',
+                                ),
+                                items: [
+                                  for (final p in products)
+                                    DropdownMenuItem(
+                                      value: p.id,
+                                      child: Text(
+                                        '${p.name} · stock ${p.stock} ${p.unit}',
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                ],
+                                onChanged: (value) => setLocal(() {
+                                  lines[i] = (
+                                    productId: value ?? lines[i].productId,
+                                    qty: lines[i].qty,
+                                  );
+                                }),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              flex: 2,
+                              child: TextFormField(
+                                controller: lines[i].qty,
+                                keyboardType: TextInputType.number,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                ],
+                                decoration: InputDecoration(
+                                  labelText: 'Quantity',
+                                  helperText: () {
+                                    final product =
+                                        store.productById(lines[i].productId);
+                                    final qty =
+                                        int.tryParse(lines[i].qty.text.trim()) ??
+                                            0;
+                                    if (product == null) return null;
+                                    return '${money(product.costPrice)} × $qty = '
+                                        '${money(product.costPrice * qty)}';
+                                  }(),
+                                ),
+                                onChanged: (_) => setLocal(() {}),
+                                validator: (value) {
+                                  final parsed =
+                                      int.tryParse(value?.trim() ?? '');
+                                  return parsed == null || parsed <= 0
+                                      ? 'Above zero'
+                                      : null;
+                                },
+                              ),
+                            ),
+                            if (lines.length > 1)
+                              IconButton(
+                                tooltip: 'Remove product',
+                                onPressed: () => setLocal(() {
+                                  lines.removeAt(i).qty.dispose();
+                                }),
+                                icon: const Icon(
+                                  Icons.remove_circle_outline_rounded,
+                                  color: AppColors.danger,
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      OutlinedButton.icon(
+                        onPressed: () => setLocal(() {
+                          lines.add((
+                            productId: products.first.id,
+                            qty: TextEditingController(text: '10'),
+                          ));
+                        }),
+                        icon: const Icon(Icons.add_rounded),
+                        label: const Text('Add another product'),
+                      ),
+                      const SizedBox(height: 14),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withValues(alpha: 0.10),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.receipt_long_rounded,
+                              color: AppColors.primary,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                '${lines.length} product${lines.length == 1 ? '' : 's'} · '
+                                'expected in ${store.supplierById(supplierId).leadTimeDays} days',
+                                style: TextStyle(
+                                  color: AppColors.ink,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              money(grandTotal),
+                              style: TextStyle(
+                                color: AppColors.ink,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -234,14 +338,22 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                 onPressed: () {
                   if (!(formKey.currentState?.validate() ?? false)) return;
                   final supplier = store.supplierById(supplierId);
+                  // Merge duplicate products into one line.
+                  final merged = <String, int>{};
+                  for (final line in lines) {
+                    merged[line.productId] = (merged[line.productId] ?? 0) +
+                        int.parse(line.qty.text.trim());
+                  }
                   store.createPurchaseOrder(
                     supplierId: supplierId,
                     items: [
-                      PurchaseOrderItem(
-                        productId: product.id,
-                        quantity: int.parse(quantity.text.trim()),
-                        unitCost: product.costPrice,
-                      ),
+                      for (final entry in merged.entries)
+                        PurchaseOrderItem(
+                          productId: entry.key,
+                          quantity: entry.value,
+                          unitCost:
+                              store.productById(entry.key)?.costPrice ?? 0,
+                        ),
                     ],
                     expectedAt: DateTime.now().add(
                       Duration(days: supplier.leadTimeDays),
@@ -256,9 +368,11 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
         },
       ),
     );
-    // Dispose after the dialog's exit animation finishes rebuilding the
-    // field, otherwise it touches a disposed controller.
-    Future<void>.delayed(const Duration(milliseconds: 500), quantity.dispose);
+    Future<void>.delayed(const Duration(milliseconds: 500), () {
+      for (final line in lines) {
+        line.qty.dispose();
+      }
+    });
     if (created == true && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
