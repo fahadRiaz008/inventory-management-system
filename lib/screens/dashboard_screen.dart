@@ -220,13 +220,14 @@ class _StockFlowCard extends StatelessWidget {
       ],
     ];
     var today = DateTime.now();
-    // If nothing falls in the last 14 days (older/demo data), anchor the
-    // window on the latest event so the graph never looks dead.
-    final hasRecent = events.any(
-      (e) => today.difference(e.$1).inDays < 14,
-    );
-    if (!hasRecent && events.isNotEmpty) {
-      today = events.map((e) => e.$1).reduce((a, b) => a.isAfter(b) ? a : b);
+    // Anchor on today only when an event really falls in the last 14
+    // days; otherwise (older or future-dated demo data) anchor on the
+    // latest event so the graph never looks dead.
+    if (events.isNotEmpty) {
+      final latest =
+          events.map((e) => e.$1).reduce((a, b) => a.isAfter(b) ? a : b);
+      final age = today.difference(latest).inDays;
+      if (age < 0 || age >= 14) today = latest;
     }
     final days = List.generate(
       14,
