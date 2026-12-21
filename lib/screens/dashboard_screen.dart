@@ -445,6 +445,10 @@ class _HeroBanner extends StatelessWidget {
                           ),
                         ],
                       ),
+                      if (mobile) ...[
+                        const SizedBox(height: 20),
+                        _MobileShelfStrip(store: store),
+                      ],
                     ],
                   ),
                 ),
@@ -938,6 +942,40 @@ class _MiniBoxes extends StatelessWidget {
               ),
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// Mobile Stock Room strip: one shelf line of category boxes.
+class _MobileShelfStrip extends StatelessWidget {
+  const _MobileShelfStrip({required this.store});
+  final InventoryStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = store.valueByCategory.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final maxValue = entries.fold<double>(0, (m, e) => math.max(m, e.value));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (var i = 0; i < entries.length; i++) ...[
+              if (i > 0) const SizedBox(width: 10),
+              Expanded(
+                child: _Shelf(
+                  name: entries[i].key.name,
+                  color: Color(entries[i].key.colorValue),
+                  fill: maxValue <= 0 ? 0 : entries[i].value / maxValue,
+                  delay: Duration(milliseconds: 140 * i),
+                ),
+              ),
+            ],
+          ],
+        ),
       ],
     );
   }

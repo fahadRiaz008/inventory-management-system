@@ -189,7 +189,36 @@ class _AppShellState extends State<AppShell> {
                         dark: widget.dark,
                         onToggleDark: widget.onToggleDark,
                       ),
-                      Expanded(child: body),
+                      Expanded(
+                        child: Stack(
+                          children: [
+                            Positioned.fill(child: body),
+                            // Scroll fade: cards melt under the header
+                            // instead of cutting off hard.
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              height: 30,
+                              child: IgnorePointer(
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        AppColors.background,
+                                        AppColors.background
+                                            .withValues(alpha: 0),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -257,8 +286,20 @@ class _MobileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 10, 12, 2),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        gradient: AppColors.heroGradient,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F5C4A).withValues(alpha: 0.35),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
       child: Row(
         children: [
           ClipRRect(
@@ -281,20 +322,20 @@ class _MobileHeader extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.ink,
+                    color: Colors.white,
                     letterSpacing: -0.3,
                   ),
                 ),
                 Text(
                   'Stock, orders & reports',
-                  style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+                  style: TextStyle(fontSize: 11.5, color: Color(0xFFA7E8D4)),
                 ),
               ],
             ),
           ),
           Material(
-            color: AppColors.surface,
-            shape: CircleBorder(side: BorderSide(color: AppColors.border)),
+            color: Colors.white.withValues(alpha: 0.16),
+            shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: 0.35))),
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: onManual,
@@ -303,15 +344,15 @@ class _MobileHeader extends StatelessWidget {
                 child: Icon(
                   Icons.menu_book_outlined,
                   size: 19,
-                  color: AppColors.ink,
+                  color: Colors.white,
                 ),
               ),
             ),
           ),
           const SizedBox(width: 8),
           Material(
-            color: AppColors.surface,
-            shape: CircleBorder(side: BorderSide(color: AppColors.border)),
+            color: Colors.white.withValues(alpha: 0.16),
+            shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: 0.35))),
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: onToggleDark,
@@ -320,7 +361,7 @@ class _MobileHeader extends StatelessWidget {
                 child: Icon(
                   dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
                   size: 19,
-                  color: AppColors.ink,
+                  color: Colors.white,
                 ),
               ),
             ),
@@ -330,8 +371,8 @@ class _MobileHeader extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               Material(
-                color: AppColors.surface,
-                shape: CircleBorder(side: BorderSide(color: AppColors.border)),
+                color: Colors.white.withValues(alpha: 0.16),
+                shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: 0.35))),
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: onAlerts,
@@ -340,7 +381,7 @@ class _MobileHeader extends StatelessWidget {
                     child: Icon(
                       Icons.notifications_outlined,
                       size: 19,
-                      color: AppColors.ink,
+                      color: Colors.white,
                     ),
                   ),
                 ),
