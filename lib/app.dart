@@ -258,30 +258,19 @@ class _MobileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              gradient: AppColors.heroGradient,
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.40),
-                  blurRadius: 14,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: const Icon(
-              Icons.warehouse_rounded,
-              color: Colors.white,
-              size: 24,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(11),
+            child: Image.network(
+              'icons/Icon-512.png',
+              width: 38,
+              height: 38,
+              fit: BoxFit.cover,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -289,7 +278,7 @@ class _MobileHeader extends StatelessWidget {
                 Text(
                   'Inventory Manager',
                   style: TextStyle(
-                    fontSize: 17.5,
+                    fontSize: 16,
                     fontWeight: FontWeight.w800,
                     color: AppColors.ink,
                     letterSpacing: -0.3,
@@ -297,7 +286,7 @@ class _MobileHeader extends StatelessWidget {
                 ),
                 Text(
                   'Stock, orders & reports',
-                  style: TextStyle(fontSize: 12.5, color: AppColors.muted),
+                  style: TextStyle(fontSize: 11.5, color: AppColors.muted),
                 ),
               ],
             ),
@@ -309,16 +298,16 @@ class _MobileHeader extends StatelessWidget {
               customBorder: const CircleBorder(),
               onTap: onManual,
               child: Padding(
-                padding: const EdgeInsets.all(11),
+                padding: const EdgeInsets.all(8),
                 child: Icon(
                   Icons.menu_book_outlined,
-                  size: 21,
+                  size: 19,
                   color: AppColors.ink,
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Material(
             color: AppColors.surface,
             shape: CircleBorder(side: BorderSide(color: AppColors.border)),
@@ -326,10 +315,10 @@ class _MobileHeader extends StatelessWidget {
               customBorder: const CircleBorder(),
               onTap: onToggleDark,
               child: Padding(
-                padding: const EdgeInsets.all(11),
+                padding: const EdgeInsets.all(8),
                 child: Icon(
                   dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-                  size: 21,
+                  size: 19,
                   color: AppColors.ink,
                 ),
               ),
@@ -346,10 +335,10 @@ class _MobileHeader extends StatelessWidget {
                   customBorder: const CircleBorder(),
                   onTap: onAlerts,
                   child: Padding(
-                    padding: EdgeInsets.all(11),
+                    padding: EdgeInsets.all(8),
                     child: Icon(
                       Icons.notifications_outlined,
-                      size: 21,
+                      size: 19,
                       color: AppColors.ink,
                     ),
                   ),
@@ -560,24 +549,13 @@ class _Sidebar extends StatelessWidget {
                   children: [
                     GentleFloat(
                       distance: 4,
-                      child: Container(
-                        width: 46,
-                        height: 46,
-                        decoration: BoxDecoration(
-                          gradient: AppColors.heroGradient,
-                          borderRadius: BorderRadius.circular(14),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.45),
-                              blurRadius: 16,
-                              offset: const Offset(0, 7),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.warehouse_rounded,
-                          color: Colors.white,
-                          size: 25,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(13),
+                        child: Image.network(
+                          'icons/Icon-512.png',
+                          width: 46,
+                          height: 46,
+                          fit: BoxFit.cover,
                         ),
                       ),
                     ),

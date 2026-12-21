@@ -425,10 +425,13 @@ class _HeroBanner extends StatelessWidget {
                           ),
                         ],
                       ),
-                      child: const Icon(
-                        Icons.warehouse_rounded,
-                        size: 62,
-                        color: Colors.white,
+                      child: ClipOval(
+                        child: Image.network(
+                          'icons/Icon-512.png',
+                          width: 132,
+                          height: 132,
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
                   ),

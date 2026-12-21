@@ -26,7 +26,7 @@ class _ManualScreenState extends State<ManualScreen> {
         PageHeader(
           title: _urdu ? 'User Manual' : 'User Manual',
           subtitle: _urdu
-              ? 'Har screen asaan alfaaz mein, example ke sath'
+              ? 'ہر اسکرین آسان الفاظ میں، مثال کے ساتھ'
               : 'Every screen in simple words, with examples',
         ),
         const SizedBox(height: 16),
@@ -41,7 +41,7 @@ class _ManualScreenState extends State<ManualScreen> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _langChip('Roman Urdu', _urdu, () => setState(() => _urdu = true)),
+                _langChip('اردو', _urdu, () => setState(() => _urdu = true)),
                 _langChip('English', !_urdu, () => setState(() => _urdu = false)),
               ],
             ),
@@ -49,19 +49,22 @@ class _ManualScreenState extends State<ManualScreen> {
         ),
         const SizedBox(height: 20),
         for (var i = 0; i < _sections.length; i++)
-          Padding(
+          Directionality(
+            textDirection: _urdu ? TextDirection.rtl : TextDirection.ltr,
+            child: Padding(
             padding: const EdgeInsets.only(bottom: 14),
             child: _SectionCard(
               section: _sections[i],
               urdu: _urdu,
               onNavigate: widget.onNavigate,
             ),
+            ),
           ),
         const SizedBox(height: 6),
         Center(
           child: Text(
             _urdu
-                ? 'Madad chahiye? WhatsApp / call: 0319 4432153'
+                ? 'مدد چاہیے؟ واٹس ایپ / کال: 0319 4432153'
                 : 'Need help? WhatsApp / call: 0319 4432153',
             style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
           ),
@@ -207,7 +210,7 @@ class _SectionCard extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: () => onNavigate(section.target),
               icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-              label: Text(urdu ? 'Wahan le chalo' : 'Take me there'),
+              label: Text(urdu ? 'وہاں لے چلو' : 'Take me there'),
             ),
           ),
         ],
@@ -222,7 +225,7 @@ const _sections = <_Section>[
     color: AppColors.primary,
     target: 0,
     titleEn: 'Dashboard — your shop at a glance',
-    titleUr: 'Dashboard — dukaan ek nazar mein',
+    titleUr: 'ڈیش بورڈ — دکان ایک نظر میں',
     linesEn: [
       'Top cards show total products, units in stock, stock value and customers. Numbers count up when the page opens.',
       'Category bars grow once to their final length — the longest bar holds the most money.',
@@ -230,20 +233,20 @@ const _sections = <_Section>[
       'Dark mode: the moon button in the sidebar (web) or top bar (mobile).',
     ],
     linesUr: [
-      'Upar walay cards mein total products, stock units, stock ki qeemat aur customers nazar aate hain. Number gin kar upar jate hain.',
-      'Category wali bars ek dafa barh kar apni jagah ruk jati hain — sab se lambi bar mein sab se zyada paisa para hai.',
-      'Low-stock alerts mein wo products hain jo dobara mangwane walay hain, chhoti gauge bar ke sath.',
-      'Dark mode: sidebar ke neechay chand wala button (web) ya upar wala button (mobile).',
+      'اوپر والے کارڈز میں کل مصنوعات، اسٹاک کی تعداد، اسٹاک کی قیمت اور گاہک نظر آتے ہیں۔ اعداد گن کر اوپر جاتے ہیں۔',
+      'زمرے والی پٹیاں ایک دفعہ بڑھ کر اپنی جگہ رک جاتی ہیں — سب سے لمبی پٹی میں سب سے زیادہ پیسہ پڑا ہے۔',
+      'کم اسٹاک کی تنبیہات میں وہ مصنوعات ہیں جو دوبارہ منگوانے والی ہیں، چھوٹی پٹی کے ساتھ۔',
+      'ڈارک موڈ: سائیڈ بار کے نیچے چاند والا بٹن (ویب) یا اوپر والا بٹن (موبائل)۔',
     ],
     exampleEn: 'Example: Grocery bar 32% means about a third of your stock money sits in Grocery.',
-    exampleUr: 'Example: Grocery bar 32% ka matlab hai stock ke paisay ka takreeban teesra hissa Grocery mein para hai.',
+    exampleUr: 'مثال: گروسری پٹی 32٪ کا مطلب ہے اسٹاک کے پیسے کا تقریباً تیسرا حصہ گروسری میں پڑا ہے۔',
   ),
   _Section(
     icon: Icons.inventory_2_rounded,
     color: Color(0xFF0D9488),
     target: 1,
     titleEn: 'Products — add and manage items',
-    titleUr: 'Products — cheezein add aur manage karo',
+    titleUr: 'مصنوعات — چیزیں شامل اور سنبھالیں',
     linesEn: [
       'Tap Add product. Product name: the item name, e.g. Basmati Rice 5kg.',
       'SKU: your own code for the item, different for every product, e.g. GROC-1001.',
@@ -253,97 +256,97 @@ const _sections = <_Section>[
       'Open any product to see its barcode label and edit it if something is wrong.',
     ],
     linesUr: [
-      'Add product dabao. Product name: cheez ka naam, jese Basmati Rice 5kg.',
-      'SKU: product ka apna code, har product ka alag, jese GROC-1001.',
-      'Unit: ginne ki ikai — pcs, kg, box, bag. Category aur Supplier list se chun lo; + New category se nayi ban jati hai.',
-      'Cost (Rs): khareed qeemat. Sale (Rs): bechne ki qeemat — munafa system khud hisaab kar lega.',
-      'Stock: is waqt kitna para hai. Reorder: stock itna reh jaye to alert aa jayega.',
-      'Koi product kholo to uska barcode label milega, aur galti ho to Edit se theek kar sakte ho.',
+      'Add product دبائیں۔ Product name: چیز کا نام، جیسے Basmati Rice 5kg۔',
+      'SKU: مصنوعہ کا اپنا کوڈ، ہر مصنوعہ کا الگ، جیسے GROC-1001۔',
+      'Unit: گننے کی اکائی — pcs، kg، box، bag۔ Category اور Supplier فہرست سے چن لیں؛ + New category سے نئی بن جاتی ہے۔',
+      'Cost (Rs): خرید قیمت۔ Sale (Rs): بیچنے کی قیمت — منافع نظام خود حساب کر لے گا۔',
+      'Stock: اس وقت کتنا پڑا ہے۔ Reorder: اسٹاک اتنا رہ جائے تو تنبیہ آ جائے گی۔',
+      'کوئی مصنوعہ کھولیں تو اس کا بارکوڈ لیبل ملے گا، اور غلطی ہو تو Edit سے ٹھیک کر سکتے ہیں۔',
     ],
     exampleEn: 'Example: Cost 1450, Sale 1650, Stock 40, Reorder 10 — at 10 bags left, Dashboard alerts you to order more.',
-    exampleUr: 'Example: Cost 1450, Sale 1650, Stock 40, Reorder 10 — 10 bag reh jayein to Dashboard alert dega ke aur mangwa lo.',
+    exampleUr: 'مثال: Cost 1450، Sale 1650، Stock 40، Reorder 10 — 10 تھیلے رہ جائیں تو ڈیش بورڈ تنبیہ دے گا کہ اور منگوا لو۔',
   ),
   _Section(
     icon: Icons.local_shipping_rounded,
     color: Color(0xFF7C3AED),
     target: 2,
     titleEn: 'Suppliers — who you buy from',
-    titleUr: 'Suppliers — kis se maal lete ho',
+    titleUr: 'سپلائرز — کس سے مال لیتے ہیں',
     linesEn: [
       'Add each supplier with name, contact person, phone and city.',
       'Every product is linked to a supplier, so you always know who to call for reordering.',
     ],
     linesUr: [
-      'Har supplier ka naam, contact banda, phone aur sheher add karo.',
-      'Har product supplier se jura hota hai, taake reorder ke waqt pata ho kis ko phone karna hai.',
+      'ہر سپلائر کا نام، رابطہ شخص، فون اور شہر شامل کریں۔',
+      'ہر مصنوعہ سپلائر سے جڑا ہوتا ہے، تاکہ دوبارہ منگواتے وقت پتا ہو کس کو فون کرنا ہے۔',
     ],
     exampleEn: 'Example: Al-Noor Traders supplies your rice and grocery items.',
-    exampleUr: 'Example: Al-Noor Traders se chawal aur grocery ka maal aata hai.',
+    exampleUr: 'مثال: النور ٹریڈرز سے چاول اور گروسری کا مال آتا ہے۔',
   ),
   _Section(
     icon: Icons.people_alt_rounded,
     color: Color(0xFF2563EB),
     target: 6,
     titleEn: 'Customers — buyers and udhaar',
-    titleUr: 'Customers — khareedar aur udhaar',
+    titleUr: 'گاہک — خریدار اور ادھار',
     linesEn: [
       'Add customers with name and phone. Their outstanding balance (udhaar) is tracked automatically.',
       'The credit bar shows how much of their credit limit is used.',
     ],
     linesUr: [
-      'Customer ka naam aur phone add karo. Unka udhaar (outstanding) khud hisaab hota rehta hai.',
-      'Credit wali bar batati hai ke unki udhaar limit kitni istemal ho gayi hai.',
+      'گاہک کا نام اور فون شامل کریں۔ ان کا ادھار خود حساب ہوتا رہتا ہے۔',
+      'ادھار والی پٹی بتاتی ہے کہ ان کی ادھار حد کتنی استعمال ہو گئی ہے۔',
     ],
     exampleEn: 'Example: Ahmed Store owes Rs 10,000 — it shows on his card until paid.',
-    exampleUr: 'Example: Ahmed Store ke Rs 10,000 udhaar hain — jab tak ada na hon, uske card par nazar aayenge.',
+    exampleUr: 'مثال: احمد اسٹور کے 10,000 روپے ادھار ہیں — جب تک ادا نہ ہوں، اس کے کارڈ پر نظر آئیں گے۔',
   ),
   _Section(
     icon: Icons.receipt_long_rounded,
     color: Color(0xFFD97706),
     target: 4,
     titleEn: 'Purchase Orders — buying stock',
-    titleUr: 'Purchase Orders — maal khareedna',
+    titleUr: 'خرید آرڈرز — مال خریدنا',
     linesEn: [
       'Create an order for a supplier and add the items and quantities.',
       'When the goods arrive, mark the order Received — stock increases automatically.',
     ],
     linesUr: [
-      'Supplier ke liye order banao aur cheezein aur tadaad add karo.',
-      'Maal aa jaye to order ko Received kar do — stock khud barh jayega.',
+      'سپلائر کے لیے آرڈر بنائیں اور چیزیں اور تعداد شامل کریں۔',
+      'مال آ جائے تو آرڈر کو Received کر دیں — اسٹاک خود بڑھ جائے گا۔',
     ],
     exampleEn: 'Example: Rice stock 40, purchase order of 50 received → stock becomes 90.',
-    exampleUr: 'Example: Chawal stock 40 tha, 50 ka purchase order receive hua → stock 90 ho gaya.',
+    exampleUr: 'مثال: چاول اسٹاک 40 تھا، 50 کا خرید آرڈر موصول ہوا ← اسٹاک 90 ہو گیا۔',
   ),
   _Section(
     icon: Icons.point_of_sale_rounded,
     color: Color(0xFF059669),
     target: 5,
     titleEn: 'Sales Orders — selling stock',
-    titleUr: 'Sales Orders — maal bechna',
+    titleUr: 'فروخت آرڈرز — مال بیچنا',
     linesEn: [
       'Create an order for a customer and add items. Move it stage by stage: confirmed, packed, shipped, delivered.',
       'When shipped, stock decreases automatically — no manual counting.',
     ],
     linesUr: [
-      'Customer ke liye order banao aur cheezein add karo. Phir stage by stage aage barhao: confirmed, packed, shipped, delivered.',
-      'Ship hote hi stock khud ghat jata hai — haath se ginna nahi parta.',
+      'گاہک کے لیے آرڈر بنائیں اور چیزیں شامل کریں۔ پھر مرحلہ وار آگے بڑھائیں: confirmed، packed، shipped، delivered۔',
+      'بھیجتے ہی اسٹاک خود گھٹ جاتا ہے — ہاتھ سے گننا نہیں پڑتا۔',
     ],
     exampleEn: 'Example: Rice stock 90, sales order of 20 shipped → stock becomes 70.',
-    exampleUr: 'Example: Chawal stock 90 tha, 20 ka sales order ship hua → stock 70 reh gaya.',
+    exampleUr: 'مثال: چاول اسٹاک 90 تھا، 20 کا فروخت آرڈر بھیجا گیا ← اسٹاک 70 رہ گیا۔',
   ),
   _Section(
     icon: Icons.assignment_return_rounded,
     color: Color(0xFFDB2777),
     target: 7,
     titleEn: 'Returns — goods coming back',
-    titleUr: 'Returns — wapas aaya maal',
+    titleUr: 'واپسی — واپس آیا مال',
     linesEn: [
       'Record returned items against the customer/order.',
       'Restock puts sellable items back into stock automatically.',
     ],
     linesUr: [
-      'Wapas aayi cheez customer/order ke against record karo.',
-      'Restock karne se bikne wala maal khud stock mein wapas aa jata hai.',
+      'واپس آئی چیز گاہک/آرڈر کے مقابل درج کریں۔',
+      'Restock کرنے سے بکنے والا مال خود اسٹاک میں واپس آ جاتا ہے۔',
     ],
   ),
   _Section(
@@ -351,14 +354,14 @@ const _sections = <_Section>[
     color: Color(0xFFDC2626),
     target: 10,
     titleEn: 'Alerts — what needs attention',
-    titleUr: 'Alerts — kis cheez par dhyaan do',
+    titleUr: 'تنبیہات — کس چیز پر دھیان دیں',
     linesEn: [
       'The bell shows out-of-stock and low-stock products, plus overdue purchase and sales orders.',
       'Check alerts every morning before opening the shop.',
     ],
     linesUr: [
-      'Ghanti walay button mein khatam hua stock, kam stock, aur late orders nazar aate hain.',
-      'Roz subah dukaan kholne se pehle alerts dekh liya karo.',
+      'گھنٹی والے بٹن میں ختم ہوا اسٹاک، کم اسٹاک، اور دیر والے آرڈرز نظر آتے ہیں۔',
+      'روز صبح دکان کھولنے سے پہلے تنبیہات دیکھ لیا کریں۔',
     ],
   ),
   _Section(
@@ -366,14 +369,14 @@ const _sections = <_Section>[
     color: Color(0xFF0891B2),
     target: 8,
     titleEn: 'Reports — numbers that matter',
-    titleUr: 'Reports — kaam ke number',
+    titleUr: 'رپورٹس — کام کے اعداد',
     linesEn: [
       'The donut shows each category share of stock value; bars below show the same with percentages.',
       'Top products by value, a reorder list with suggested quantities, and CSV export for Excel.',
     ],
     linesUr: [
-      'Donut graph har category ka hissa dikhata hai; neechay wali bars wahi cheez % ke sath batati hain.',
-      'Sab se qeemti products, reorder list tajweez shuda tadaad ke sath, aur Excel ke liye CSV export.',
+      'ڈونٹ گراف ہر زمرے کا حصہ دکھاتا ہے؛ نیچے والی پٹیاں وہی چیز فیصد کے ساتھ بتاتی ہیں۔',
+      'سب سے قیمتی مصنوعات، دوبارہ منگوانے کی فہرست تجویز کردہ تعداد کے ساتھ، اور ایکسل کے لیے CSV برآمد۔',
     ],
   ),
   _Section(
@@ -381,16 +384,16 @@ const _sections = <_Section>[
     color: Color(0xFFF59E0B),
     target: 0,
     titleEn: 'Daily routine',
-    titleUr: 'Roz ka kaam',
+    titleUr: 'روز کا کام',
     linesEn: [
       'Morning: open Dashboard, check alerts.',
       'Sale happens: make a Sales Order. Goods arrive: receive the Purchase Order.',
       'Evening: glance at Reports — what sold, what to reorder tomorrow.',
     ],
     linesUr: [
-      'Subah: Dashboard kholo, alerts dekho.',
-      'Sale ho to Sales Order banao. Maal aaye to Purchase Order receive karo.',
-      'Shaam: Reports par ek nazar — kya bika, kal kya mangwana hai.',
+      'صبح: ڈیش بورڈ کھولیں، تنبیہات دیکھیں۔',
+      'فروخت ہو تو فروخت آرڈر بنائیں۔ مال آئے تو خرید آرڈر موصول کریں۔',
+      'شام: رپورٹس پر ایک نظر — کیا بکا، کل کیا منگوانا ہے۔',
     ],
   ),
   _Section(
@@ -398,16 +401,16 @@ const _sections = <_Section>[
     color: Color(0xFF475569),
     target: 0,
     titleEn: 'Common questions',
-    titleUr: 'Aam sawal',
+    titleUr: 'عام سوالات',
     linesEn: [
       'Stock looks wrong? Open the product and Edit it, or record a stock movement with the reason.',
       'On mobile, open the link in Chrome and tap Add to Home Screen — it works like an app.',
       'The app currently shows sample demo data; replace it with your own products to start for real.',
     ],
     linesUr: [
-      'Stock ghalat lag raha hai? Product khol kar Edit kar lo, ya wajah ke sath stock movement record kar do.',
-      'Mobile par link Chrome mein kholo aur Add to Home Screen dabao — app ki tarah chalega.',
-      'App mein abhi namuna (demo) data hai; apne asal products dalo to asal kaam shuru ho jayega.',
+      'اسٹاک غلط لگ رہا ہے؟ مصنوعہ کھول کر Edit کر لیں، یا وجہ کے ساتھ اسٹاک حرکت درج کر دیں۔',
+      'موبائل پر لنک کروم میں کھولیں اور Add to Home Screen دبائیں — ایپ کی طرح چلے گا۔',
+      'ایپ میں ابھی نمونہ ڈیٹا ہے؛ اپنے اصل مصنوعات ڈالیں تو اصل کام شروع ہو جائے گا۔',
     ],
   ),
 ];
