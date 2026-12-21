@@ -428,12 +428,13 @@ class _AnimatedGradientBarState extends State<AnimatedGradientBar>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1400) + widget.delay,
+    duration: const Duration(milliseconds: 2200) + widget.delay,
   );
   late final Animation<double> _curve = CurvedAnimation(
     parent: _controller,
     curve: Interval(
-      widget.delay.inMilliseconds / (1400 + widget.delay.inMilliseconds),
+      (300 + widget.delay.inMilliseconds) /
+          (2200 + widget.delay.inMilliseconds),
       1,
       curve: Curves.easeOutCubic,
     ),
