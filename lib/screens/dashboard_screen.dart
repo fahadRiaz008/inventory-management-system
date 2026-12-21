@@ -567,15 +567,18 @@ class _Shelf extends StatelessWidget {
     required this.color,
     required this.fill,
     required this.delay,
+    this.compact = false,
   });
   final String name;
   final Color color;
   final double fill;
   final Duration delay;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    final boxes = (fill.clamp(0.0, 1.0) * 8).round().clamp(1, 8);
+    final maxBoxes = compact ? 6 : 8;
+    final boxes = (fill.clamp(0.0, 1.0) * maxBoxes).round().clamp(1, maxBoxes);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -592,7 +595,7 @@ class _Shelf extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         SizedBox(
-          height: 48,
+          height: compact ? 42 : 48,
           child: Align(
             alignment: Alignment.bottomLeft,
             child: Wrap(
@@ -604,8 +607,8 @@ class _Shelf extends StatelessWidget {
                     delay: delay + Duration(milliseconds: 70 * b),
                     offset: const Offset(0, 10),
                     child: Container(
-                      width: 17,
-                      height: 19,
+                      width: compact ? 14 : 17,
+                      height: compact ? 16 : 19,
                       decoration: BoxDecoration(
                         color: b.isEven
                             ? color
@@ -630,8 +633,8 @@ class _Shelf extends StatelessWidget {
                   ),
                 if (fill < 0.45)
                   Container(
-                    width: 17,
-                    height: 19,
+                    width: compact ? 14 : 17,
+                    height: compact ? 16 : 19,
                     decoration: BoxDecoration(
                       border: Border.all(
                         color: const Color(0xFFE8A33D),
@@ -971,6 +974,7 @@ class _MobileShelfStrip extends StatelessWidget {
                   color: Color(entries[i].key.colorValue),
                   fill: maxValue <= 0 ? 0 : entries[i].value / maxValue,
                   delay: Duration(milliseconds: 140 * i),
+                  compact: true,
                 ),
               ),
             ],
