@@ -122,8 +122,8 @@ class DashboardScreen extends StatelessWidget {
         LayoutBuilder(
           builder: (context, constraints) {
             final chart = SectionCard(
-              title: 'Stock value by category',
-              subtitle: 'Where your inventory money is sitting',
+              title: 'Category Shelves',
+              subtitle: 'Boxes show how full each shelf is',
               child: _CategoryBars(store: store),
             );
             final alerts = SectionCard(
@@ -320,14 +320,15 @@ class _HeroBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mobile = isMobile(context);
     return Container(
       decoration: BoxDecoration(
         gradient: AppColors.heroGradient,
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.30),
-            blurRadius: 28,
+            color: const Color(0xFF0F5C4A).withValues(alpha: 0.35),
+            blurRadius: 30,
             offset: const Offset(0, 14),
           ),
         ],
@@ -337,34 +338,71 @@ class _HeroBanner extends StatelessWidget {
         children: [
           const Positioned.fill(child: AuroraOrbs()),
           Padding(
-            padding: EdgeInsets.all(isMobile(context) ? 20 : 28),
+            padding: EdgeInsets.all(mobile ? 20 : 28),
             child: Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 24,
-              runSpacing: 20,
+              spacing: 28,
+              runSpacing: 22,
               children: [
                 ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 560),
+                  constraints: const BoxConstraints(maxWidth: 520),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(9),
+                            child: Image.network(
+                              'icons/Icon-512.png',
+                              width: 34,
+                              height: 34,
+                              fit: BoxFit.cover,
+                              errorBuilder: (c, e, st) => const Icon(Icons.inventory_2_rounded, color: Color(0xFF0F5C4A)),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            'STOCK ROOM',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.85),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 2.2,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
                       Text(
-                        'Inventory at a glance',
+                        'Total Stock Value',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.75),
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      AnimatedCount(
+                        value: store.stockValue,
+                        format: (v) => 'Rs ${compactMoney(v).replaceAll('Rs ', '')}',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: isMobile(context) ? 24 : 30,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.5,
+                          fontSize: mobile ? 38 : 46,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -1,
+                          height: 1.05,
                         ),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        '${store.totalUnits} units worth ${money(store.stockValue)} at cost. '
+                        '${store.totalUnits} units across ${store.categories.length} categories. '
                         '${store.lowStockProducts.length} products need reordering soon.',
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.88),
-                          fontSize: 15,
+                          fontSize: 14.5,
                           height: 1.45,
                         ),
                       ),
@@ -376,11 +414,15 @@ class _HeroBanner extends StatelessWidget {
                           FilledButton.icon(
                             style: FilledButton.styleFrom(
                               backgroundColor: Colors.white,
-                              foregroundColor: AppColors.primaryDark,
+                              foregroundColor: const Color(0xFF0F5C4A),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 15,
+                              ),
                             ),
-                            onPressed: () => onNavigate(1),
-                            icon: const Icon(Icons.inventory_2_outlined),
-                            label: const Text('Manage products'),
+                            onPressed: () => onNavigate(5),
+                            icon: const Icon(Icons.add_rounded),
+                            label: const Text('New Sale'),
                           ),
                           OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
@@ -393,53 +435,230 @@ class _HeroBanner extends StatelessWidget {
                                 vertical: 14,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(14),
                               ),
                             ),
-                            onPressed: () => onNavigate(8),
-                            icon: const Icon(Icons.assessment_outlined),
-                            label: const Text('Open reports'),
+                            onPressed: () => onNavigate(1),
+                            icon: const Icon(Icons.inventory_2_outlined),
+                            label: const Text('Manage products'),
                           ),
                         ],
                       ),
                     ],
                   ),
                 ),
-                if (!isMobile(context))
-                  GentleFloat(
-                    distance: 8,
-                    child: Container(
-                      width: 132,
-                      height: 132,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.35),
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.white.withValues(alpha: 0.18),
-                            blurRadius: 34,
-                            spreadRadius: 4,
-                          ),
-                        ],
-                      ),
-                      child: ClipOval(
-                        child: Image.network(
-                          'icons/Icon-512.png',
-                          width: 132,
-                          height: 132,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    ),
-                  ),
+                if (!mobile) _ShelfWall(store: store),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Stock Room signature: category shelves filled with little boxes.
+/// A short shelf shows an amber gap — reorder soon.
+class _ShelfWall extends StatelessWidget {
+  const _ShelfWall({required this.store});
+  final InventoryStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = store.valueByCategory.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final maxValue = entries.fold<double>(0, (m, e) => math.max(m, e.value));
+    final shown = entries.take(4).toList();
+    return SizedBox(
+      width: 430,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Crate label with the app logo stamped on it.
+          Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFC9A227).withValues(alpha: 0.92),
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.25),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(7),
+                    child: Image.network(
+                      'icons/Icon-512.png',
+                      width: 30,
+                      height: 30,
+                      fit: BoxFit.cover,
+                      errorBuilder: (c, e, st) => const Icon(Icons.inventory_2_rounded, color: Color(0xFF0F5C4A)),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'STOCK ROOM',
+                        style: TextStyle(
+                          color: Color(0xFF083B30),
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.6,
+                          fontSize: 14,
+                        ),
+                      ),
+                      Text(
+                        'ALL SHELVES ORGANISED',
+                        style: TextStyle(
+                          color: Color(0xFF5C4A12),
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.2,
+                          fontSize: 9.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (var i = 0; i < shown.length; i++) ...[
+                if (i > 0) const SizedBox(width: 14),
+                Expanded(
+                  child: _Shelf(
+                    name: shown[i].key.name,
+                    color: Color(shown[i].key.colorValue),
+                    fill: maxValue <= 0 ? 0 : shown[i].value / maxValue,
+                    delay: Duration(milliseconds: 160 * i),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Shelf extends StatelessWidget {
+  const _Shelf({
+    required this.name,
+    required this.color,
+    required this.fill,
+    required this.delay,
+  });
+  final String name;
+  final Color color;
+  final double fill;
+  final Duration delay;
+
+  @override
+  Widget build(BuildContext context) {
+    final boxes = (fill.clamp(0.0, 1.0) * 8).round().clamp(1, 8);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          name.toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.75),
+            fontSize: 9.5,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.1,
+          ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 52,
+          child: Align(
+            alignment: Alignment.bottomLeft,
+            child: Wrap(
+              spacing: 4,
+              runSpacing: 4,
+              children: [
+                for (var b = 0; b < boxes; b++)
+                  FadeSlideIn(
+                    delay: delay + Duration(milliseconds: 70 * b),
+                    offset: const Offset(0, 10),
+                    child: Container(
+                      width: 20,
+                      height: 22,
+                      decoration: BoxDecoration(
+                        color: b.isEven
+                            ? color
+                            : Colors.white.withValues(alpha: 0.88),
+                        borderRadius: BorderRadius.circular(4),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.20),
+                            blurRadius: 5,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        Icons.inventory_2_rounded,
+                        size: 12,
+                        color: b.isEven
+                            ? Colors.white.withValues(alpha: 0.9)
+                            : color,
+                      ),
+                    ),
+                  ),
+                if (fill < 0.45)
+                  Container(
+                    width: 20,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: const Color(0xFFE8A33D),
+                        width: 1.6,
+                      ),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: const Icon(
+                      Icons.add_rounded,
+                      size: 13,
+                      color: Color(0xFFE8A33D),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 5),
+        Container(
+          height: 7,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFFB07D4F), Color(0xFF8A5A33)],
+            ),
+            borderRadius: BorderRadius.circular(3),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.30),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -471,20 +690,31 @@ class _CategoryBars extends StatelessWidget {
                 Row(
                   children: [
                     Container(
-                      width: 10,
-                      height: 10,
+                      width: 34,
+                      height: 34,
                       decoration: BoxDecoration(
+                        color: Color(entries[i].key.colorValue)
+                            .withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        Icons.inventory_2_rounded,
+                        size: 19,
                         color: Color(entries[i].key.colorValue),
-                        borderRadius: BorderRadius.circular(3),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 11),
                     Expanded(
                       child: Text(
                         entries[i].key.name,
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
+                    _MiniBoxes(
+                      color: Color(entries[i].key.colorValue),
+                      fill: entries[i].value / maxValue,
+                    ),
+                    const SizedBox(width: 12),
                     AnimatedCount(
                       value: store.stockValue <= 0
                           ? 0
@@ -663,6 +893,48 @@ class MovementRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Five little shelf boxes, filled by category share.
+class _MiniBoxes extends StatelessWidget {
+  const _MiniBoxes({required this.color, required this.fill});
+  final Color color;
+  final double fill;
+
+  @override
+  Widget build(BuildContext context) {
+    final filled = (fill.clamp(0.0, 1.0) * 5).round().clamp(0, 5);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var b = 0; b < 5; b++)
+          Padding(
+            padding: const EdgeInsets.only(left: 3),
+            child: FadeSlideIn(
+              delay: Duration(milliseconds: 90 * b),
+              offset: const Offset(0, 6),
+              child: Container(
+                width: 15,
+                height: 16,
+                decoration: BoxDecoration(
+                  color: b < filled
+                      ? color
+                      : color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Icon(
+                  Icons.inventory_2_rounded,
+                  size: 10,
+                  color: b < filled
+                      ? Colors.white
+                      : color.withValues(alpha: 0.45),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

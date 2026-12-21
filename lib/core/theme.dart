@@ -20,10 +20,10 @@ class AppColors {
   static const success = Color(0xFF15803D);
   static const warning = Color(0xFFD97706);
   static const danger = Color(0xFFDC2626);
-  static const sidebar = Color(0xFF0A1F1A);
+  static const sidebar = Color(0xFF083B30);
 
   static const heroGradient = LinearGradient(
-    colors: [Color(0xFF047857), Color(0xFF059669), Color(0xFF14B8A6)],
+    colors: [Color(0xFF083B30), Color(0xFF0F5C4A), Color(0xFF0E7A5F)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
