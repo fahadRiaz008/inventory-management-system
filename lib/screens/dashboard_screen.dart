@@ -123,7 +123,7 @@ class DashboardScreen extends StatelessWidget {
           builder: (context, constraints) {
             final chart = SectionCard(
               title: 'Category Shelves',
-              subtitle: 'Boxes show how full each shelf is',
+              subtitle: 'How full each shelf is',
               child: _CategoryBars(store: store),
             );
             final alerts = SectionCard(
@@ -699,14 +699,11 @@ class _CategoryBars extends StatelessWidget {
                     Expanded(
                       child: Text(
                         entries[i].key.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
-                    _MiniBoxes(
-                      color: Color(entries[i].key.colorValue),
-                      fill: entries[i].value / maxValue,
-                    ),
-                    const SizedBox(width: 12),
                     AnimatedCount(
                       value: store.stockValue <= 0
                           ? 0
@@ -889,49 +886,6 @@ class MovementRow extends StatelessWidget {
   }
 }
 
-/// Five little shelf boxes, filled by category share.
-class _MiniBoxes extends StatelessWidget {
-  const _MiniBoxes({required this.color, required this.fill});
-  final Color color;
-  final double fill;
-
-  @override
-  Widget build(BuildContext context) {
-    final filled = (fill.clamp(0.0, 1.0) * 5).round().clamp(0, 5);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var b = 0; b < 5; b++)
-          Padding(
-            padding: const EdgeInsets.only(left: 3),
-            child: FadeSlideIn(
-              delay: Duration(milliseconds: 90 * b),
-              offset: const Offset(0, 6),
-              child: Container(
-                width: 15,
-                height: 16,
-                decoration: BoxDecoration(
-                  color: b < filled
-                      ? color
-                      : color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Icon(
-                  Icons.inventory_2_rounded,
-                  size: 10,
-                  color: b < filled
-                      ? Colors.white
-                      : color.withValues(alpha: 0.45),
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// Mobile Stock Room strip: one shelf line of category boxes.
 class _MobileShelfStrip extends StatelessWidget {
   const _MobileShelfStrip({required this.store});
   final InventoryStore store;

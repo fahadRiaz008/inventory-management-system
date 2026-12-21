@@ -164,9 +164,9 @@ class _ProductRow extends StatelessWidget {
             AvatarBadge(
               name: product.name,
               color: Color(category.colorValue),
-              size: isMobile(context) ? 40 : 44,
+              size: isMobile(context) ? 36 : 44,
             ),
-            const SizedBox(width: 14),
+            SizedBox(width: isMobile(context) ? 10 : 14),
             Expanded(
               flex: 5,
               child: Column(
@@ -243,9 +243,9 @@ class _ProductRow extends StatelessWidget {
                   ],
                 ),
               ),
-            SizedBox(width: isMobile(context) ? 10 : 18),
+            SizedBox(width: isMobile(context) ? 6 : 18),
             SizedBox(
-              width: isMobile(context) ? 86 : 120,
+              width: isMobile(context) ? 74 : 120,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -321,7 +321,7 @@ void showProductDetail(
           AvatarBadge(
             name: product.name,
             color: Color(category.colorValue),
-            size: isMobile(context) ? 40 : 44,
+            size: isMobile(context) ? 36 : 44,
           ),
           const SizedBox(width: 14),
           Expanded(child: Text(product.name)),
