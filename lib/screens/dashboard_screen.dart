@@ -453,8 +453,8 @@ class _HeroBanner extends StatelessWidget {
                   ),
                 ),
                 if (wide) ...[
-                  const Spacer(),
-                  _ShelfWall(store: store),
+                  const SizedBox(width: 28),
+                  Expanded(child: _ShelfWall(store: store)),
                 ],
               ],
             ),
@@ -477,8 +477,8 @@ class _ShelfWall extends StatelessWidget {
       ..sort((a, b) => b.value.compareTo(a.value));
     final maxValue = entries.fold<double>(0, (m, e) => math.max(m, e.value));
     final shown = entries.take(5).toList();
-    return SizedBox(
-      width: 460,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 560),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -577,99 +577,82 @@ class _Shelf extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final maxBoxes = compact ? 6 : 8;
-    final boxes = (fill.clamp(0.0, 1.0) * maxBoxes).round().clamp(1, maxBoxes);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          name.toUpperCase(),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.75),
-            fontSize: 8.5,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.4,
+    final pct = (fill.clamp(0.0, 1.0) * 100).round();
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(
+              Icons.inventory_2_rounded,
+              size: 14,
+              color: Colors.white,
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
-        SizedBox(
-          height: compact ? 42 : 48,
-          child: Align(
-            alignment: Alignment.bottomLeft,
-            child: Wrap(
-              spacing: 4,
-              runSpacing: 4,
+          const SizedBox(height: 9),
+          Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.92),
+              fontSize: compact ? 11 : 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          AnimatedGradientBar(
+            value: fill.clamp(0.0, 1.0),
+            color: color,
+            height: 7,
+            delay: delay,
+          ),
+          const SizedBox(height: 7),
+          Text(
+            '$pct% full',
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w900,
+              fontSize: 13,
+            ),
+          ),
+          if (fill < 0.45) ...[
+            const SizedBox(height: 7),
+            const Row(
               children: [
-                for (var b = 0; b < boxes; b++)
-                  FadeSlideIn(
-                    delay: delay + Duration(milliseconds: 70 * b),
-                    offset: const Offset(0, 10),
-                    child: Container(
-                      width: compact ? 14 : 17,
-                      height: compact ? 16 : 19,
-                      decoration: BoxDecoration(
-                        color: b.isEven
-                            ? color
-                            : Colors.white.withValues(alpha: 0.88),
-                        borderRadius: BorderRadius.circular(4),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.20),
-                            blurRadius: 5,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Icon(
-                        Icons.inventory_2_rounded,
-                        size: 12,
-                        color: b.isEven
-                            ? Colors.white.withValues(alpha: 0.9)
-                            : color,
-                      ),
+                Icon(Icons.warning_amber_rounded,
+                    size: 13, color: Color(0xFFE8A33D)),
+                SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    'Reorder soon',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Color(0xFFE8A33D),
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
                     ),
                   ),
-                if (fill < 0.45)
-                  Container(
-                    width: compact ? 14 : 17,
-                    height: compact ? 16 : 19,
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: const Color(0xFFE8A33D),
-                        width: 1.6,
-                      ),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: const Icon(
-                      Icons.add_rounded,
-                      size: 13,
-                      color: Color(0xFFE8A33D),
-                    ),
-                  ),
+                ),
               ],
             ),
-          ),
-        ),
-        const SizedBox(height: 5),
-        Container(
-          height: 7,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFFB07D4F), Color(0xFF8A5A33)],
-            ),
-            borderRadius: BorderRadius.circular(3),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.30),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-        ),
-      ],
+          ],
+        ],
+      ),
     );
   }
 }
@@ -960,15 +943,19 @@ class _MobileShelfStrip extends StatelessWidget {
     final entries = store.valueByCategory.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     final maxValue = entries.fold<double>(0, (m, e) => math.max(m, e.value));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final gap = 10.0;
+        final width = (constraints.maxWidth - gap) / 2;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
           children: [
-            for (var i = 0; i < entries.length; i++) ...[
-              if (i > 0) const SizedBox(width: 10),
-              Expanded(
+            for (var i = 0; i < entries.length; i++)
+              SizedBox(
+                width: i == entries.length - 1 && entries.length.isOdd
+                    ? constraints.maxWidth
+                    : width,
                 child: _Shelf(
                   name: entries[i].key.name,
                   color: Color(entries[i].key.colorValue),
@@ -977,10 +964,9 @@ class _MobileShelfStrip extends StatelessWidget {
                   compact: true,
                 ),
               ),
-            ],
           ],
-        ),
-      ],
+        );
+      },
     );
   }
 }
