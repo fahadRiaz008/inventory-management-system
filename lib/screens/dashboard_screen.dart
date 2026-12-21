@@ -339,7 +339,7 @@ class _HeroBanner extends StatelessWidget {
         children: [
           const Positioned.fill(child: AuroraOrbs()),
           Padding(
-            padding: EdgeInsets.all(mobile ? 20 : 28),
+            padding: EdgeInsets.all(mobile ? 16 : 28),
             child: Flex(
               direction: wide ? Axis.horizontal : Axis.vertical,
               crossAxisAlignment: wide
@@ -391,7 +391,7 @@ class _HeroBanner extends StatelessWidget {
                         format: (v) => 'Rs ${compactMoney(v).replaceAll('Rs ', '')}',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: mobile ? 38 : 46,
+                          fontSize: mobile ? 32 : 46,
                           fontWeight: FontWeight.w900,
                           letterSpacing: -1,
                           height: 1.05,
@@ -441,7 +441,7 @@ class _HeroBanner extends StatelessWidget {
                             ),
                             onPressed: () => onNavigate(1),
                             icon: const Icon(Icons.inventory_2_outlined),
-                            label: const Text('Manage products'),
+                            label: Text(mobile ? 'Products' : 'Manage products'),
                           ),
                         ],
                       ),
@@ -567,13 +567,11 @@ class _Shelf extends StatelessWidget {
     required this.color,
     required this.fill,
     required this.delay,
-    this.compact = false,
   });
   final String name;
   final Color color;
   final double fill;
   final Duration delay;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -609,7 +607,7 @@ class _Shelf extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.92),
-              fontSize: compact ? 11 : 12,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -943,30 +941,76 @@ class _MobileShelfStrip extends StatelessWidget {
     final entries = store.valueByCategory.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     final maxValue = entries.fold<double>(0, (m, e) => math.max(m, e.value));
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final gap = 10.0;
-        final width = (constraints.maxWidth - gap) / 2;
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
-          children: [
-            for (var i = 0; i < entries.length; i++)
-              SizedBox(
-                width: i == entries.length - 1 && entries.length.isOdd
-                    ? constraints.maxWidth
-                    : width,
-                child: _Shelf(
-                  name: entries[i].key.name,
-                  color: Color(entries[i].key.colorValue),
-                  fill: maxValue <= 0 ? 0 : entries[i].value / maxValue,
-                  delay: Duration(milliseconds: 140 * i),
-                  compact: true,
-                ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < entries.length; i++) ...[
+            if (i > 0)
+              Divider(
+                height: 1,
+                color: Colors.white.withValues(alpha: 0.12),
               ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 7),
+              child: Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: Color(entries[i].key.colorValue),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 9),
+                  SizedBox(
+                    width: 104,
+                    child: Text(
+                      entries[i].key.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: AnimatedGradientBar(
+                      value: maxValue <= 0
+                          ? 0
+                          : (entries[i].value / maxValue).clamp(0.0, 1.0),
+                      color: Color(entries[i].key.colorValue),
+                      height: 6,
+                      delay: Duration(milliseconds: 140 * i),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    width: 38,
+                    child: Text(
+                      '${maxValue <= 0 ? 0 : (entries[i].value / maxValue * 100).round()}%',
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
-        );
-      },
+        ],
+      ),
     );
   }
 }
