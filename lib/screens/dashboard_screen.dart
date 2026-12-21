@@ -110,8 +110,14 @@ class DashboardScreen extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: 20),
-        ScrollReveal(child: _StockFlowCard(store: store)),
+        // Stock-flow graph only appears once real movements/orders exist,
+        // so it never sits flat at zero on an empty database.
+        if (store.movements.isNotEmpty ||
+            store.purchaseOrders.isNotEmpty ||
+            store.salesOrders.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          ScrollReveal(child: _StockFlowCard(store: store)),
+        ],
         const SizedBox(height: 20),
         LayoutBuilder(
           builder: (context, constraints) {
