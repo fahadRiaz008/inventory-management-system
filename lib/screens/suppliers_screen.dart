@@ -4,7 +4,6 @@ import '../core/format.dart';
 import '../core/theme.dart';
 import '../data/inventory_store.dart';
 import '../models/models.dart';
-import '../widgets/animations.dart';
 import '../widgets/common.dart';
 
 class SuppliersScreen extends StatefulWidget {
@@ -179,14 +178,6 @@ class _SupplierCard extends StatelessWidget {
             _infoRow(
               Icons.schedule_rounded,
               '${supplier.leadTimeDays}-day lead time',
-            ),
-            const SizedBox(height: 14),
-            AnimatedGradientBar(
-              height: 8,
-              value: store.products.isEmpty
-                  ? 0
-                  : count / store.products.length,
-              color: AppColors.accent,
             ),
             Divider(height: 28, color: AppColors.border),
             Row(

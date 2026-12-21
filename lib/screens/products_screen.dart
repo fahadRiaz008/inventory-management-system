@@ -4,7 +4,6 @@ import '../core/format.dart';
 import '../core/theme.dart';
 import '../data/inventory_store.dart';
 import '../models/models.dart';
-import '../widgets/animations.dart';
 import '../widgets/common.dart';
 import 'movements_screen.dart';
 
@@ -216,19 +215,6 @@ class _ProductRow extends StatelessWidget {
                           ),
                         ),
                     ],
-                  ),
-                  const SizedBox(height: 9),
-                  AnimatedGradientBar(
-                    height: 7,
-                    value: product.reorderLevel <= 0
-                        ? (product.stock > 0 ? 1 : 0)
-                        : (product.stock / (product.reorderLevel * 3))
-                            .clamp(0.0, 1.0),
-                    color: product.isOutOfStock
-                        ? AppColors.danger
-                        : product.isLowStock
-                            ? AppColors.warning
-                            : Color(category.colorValue),
                   ),
                 ],
               ),
