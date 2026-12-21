@@ -6,6 +6,7 @@ import 'data/supabase_service.dart';
 import 'screens/alerts_screen.dart';
 import 'screens/customers_screen.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/manual_screen.dart';
 import 'screens/movements_screen.dart';
 import 'screens/products_screen.dart';
 import 'screens/purchase_orders_screen.dart';
@@ -93,6 +94,7 @@ const _destinations = [
     Icons.assignment_return_rounded,
   ),
   _Destination('Reports', Icons.assessment_outlined, Icons.assessment_rounded),
+  _Destination('User Manual', Icons.menu_book_outlined, Icons.menu_book_rounded),
 ];
 
 class AppShell extends StatefulWidget {
@@ -134,6 +136,7 @@ class _AppShellState extends State<AppShell> {
           CustomersScreen(store: widget.store, onOpenReturns: () => _select(7)),
           ReturnsScreen(store: widget.store),
           ReportsScreen(store: widget.store),
+          ManualScreen(onNavigate: _select),
           AlertsScreen(store: widget.store, onNavigate: _select),
         ];
         return LayoutBuilder(
@@ -181,7 +184,8 @@ class _AppShellState extends State<AppShell> {
                     children: [
                       _MobileHeader(
                         lowStockCount: widget.store.lowStockProducts.length,
-                        onAlerts: () => _select(9),
+                        onAlerts: () => _select(10),
+                        onManual: () => _select(9),
                         dark: widget.dark,
                         onToggleDark: widget.onToggleDark,
                       ),
@@ -227,6 +231,7 @@ const _shortLabels = [
   'Clients',
   'Returns',
   'Reports',
+  'Manual',
 ];
 
 /// Destinations shown in the floating mobile pill. Nine entries would
@@ -239,12 +244,14 @@ class _MobileHeader extends StatelessWidget {
   const _MobileHeader({
     required this.lowStockCount,
     required this.onAlerts,
+    required this.onManual,
     this.dark = false,
     this.onToggleDark,
   });
 
   final int lowStockCount;
   final VoidCallback onAlerts;
+  final VoidCallback onManual;
   final bool dark;
   final VoidCallback? onToggleDark;
 
@@ -295,6 +302,23 @@ class _MobileHeader extends StatelessWidget {
               ],
             ),
           ),
+          Material(
+            color: AppColors.surface,
+            shape: CircleBorder(side: BorderSide(color: AppColors.border)),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onManual,
+              child: Padding(
+                padding: const EdgeInsets.all(11),
+                child: Icon(
+                  Icons.menu_book_outlined,
+                  size: 21,
+                  color: AppColors.ink,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
           Material(
             color: AppColors.surface,
             shape: CircleBorder(side: BorderSide(color: AppColors.border)),
