@@ -321,6 +321,7 @@ class _HeroBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mobile = isMobile(context);
+    final wide = MediaQuery.sizeOf(context).width >= 1280;
     return Container(
       decoration: BoxDecoration(
         gradient: AppColors.heroGradient,
@@ -339,14 +340,14 @@ class _HeroBanner extends StatelessWidget {
           const Positioned.fill(child: AuroraOrbs()),
           Padding(
             padding: EdgeInsets.all(mobile ? 20 : 28),
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 28,
-              runSpacing: 22,
+            child: Flex(
+              direction: wide ? Axis.horizontal : Axis.vertical,
+              crossAxisAlignment: wide
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.start,
               children: [
                 ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 520),
+                  constraints: const BoxConstraints(maxWidth: 430),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -447,7 +448,10 @@ class _HeroBanner extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (!mobile) _ShelfWall(store: store),
+                if (wide) ...[
+                  const Spacer(),
+                  _ShelfWall(store: store),
+                ],
               ],
             ),
           ),
@@ -468,9 +472,9 @@ class _ShelfWall extends StatelessWidget {
     final entries = store.valueByCategory.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     final maxValue = entries.fold<double>(0, (m, e) => math.max(m, e.value));
-    final shown = entries.take(4).toList();
+    final shown = entries.take(5).toList();
     return SizedBox(
-      width: 430,
+      width: 460,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
