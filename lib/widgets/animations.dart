@@ -403,9 +403,10 @@ class _AuroraOrbsState extends State<AuroraOrbs>
 }
 
 /// Progress bar that grows once to its final position and stops —
-/// like the portfolio timeline line (Fahad, 2026-12-21). No shimmer,
-/// no looping motion.
-class AnimatedGradientBar extends StatelessWidget {
+/// like the portfolio timeline line (Fahad, 2026-12-21). It starts
+/// only when it scrolls into view, so the user actually sees it move.
+/// No shimmer, no looping motion.
+class AnimatedGradientBar extends StatefulWidget {
   const AnimatedGradientBar({
     super.key,
     required this.value,
@@ -420,18 +421,65 @@ class AnimatedGradientBar extends StatelessWidget {
   final Duration delay;
 
   @override
+  State<AnimatedGradientBar> createState() => _AnimatedGradientBarState();
+}
+
+class _AnimatedGradientBarState extends State<AnimatedGradientBar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400) + widget.delay,
+  );
+  late final Animation<double> _curve = CurvedAnimation(
+    parent: _controller,
+    curve: Interval(
+      widget.delay.inMilliseconds / (1400 + widget.delay.inMilliseconds),
+      1,
+      curve: Curves.easeOutCubic,
+    ),
+  );
+  ScrollPosition? _position;
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final position = Scrollable.maybeOf(context)?.position;
+    if (position != _position) {
+      _position?.removeListener(_check);
+      _position = position;
+      _position?.addListener(_check);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  void _check() {
+    if (_started || !mounted) return;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final viewport = MediaQuery.sizeOf(context).height;
+    if (top < viewport * 0.96) {
+      _started = true;
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _position?.removeListener(_check);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: value.clamp(0.0, 1.0)),
-      duration: const Duration(milliseconds: 1100) + delay,
-      curve: Interval(
-        delay.inMilliseconds / (1100 + delay.inMilliseconds),
-        1,
-        curve: Curves.easeOutCubic,
-      ),
-      builder: (context, animated, _) {
+    return AnimatedBuilder(
+      animation: _curve,
+      builder: (context, _) {
+        final animated = _curve.value * widget.value.clamp(0.0, 1.0);
         return Container(
-          height: height,
+          height: widget.height,
           decoration: BoxDecoration(
             color: AppColors.ink.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(999),
@@ -442,12 +490,15 @@ class AnimatedGradientBar extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [color.withValues(alpha: 0.72), color],
+                  colors: [
+                    widget.color.withValues(alpha: 0.72),
+                    widget.color,
+                  ],
                 ),
                 borderRadius: BorderRadius.circular(999),
                 boxShadow: [
                   BoxShadow(
-                    color: color.withValues(alpha: 0.35),
+                    color: widget.color.withValues(alpha: 0.35),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
